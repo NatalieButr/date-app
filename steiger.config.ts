@@ -46,6 +46,7 @@ export default defineConfig([
       'src/features/chat-coach/**',
       'src/entities/ai-call/**',
       'src/features/wingman/**',
+      'src/features/profile-coach/**',
       'src/widgets/admin-dashboard/**',
       'src/widgets/wingman-panel/**',
       'src/widgets/app-shell/**',

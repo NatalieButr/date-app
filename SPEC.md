@@ -335,7 +335,7 @@ alter table user_warnings enable row level security;
 create table ai_calls (
   id                 uuid primary key default gen_random_uuid(),
   user_id            uuid,
-  feature            text not null,  -- onboarding|bio|rerank|icebreaker|coach|moderation|wingman|seed|judge
+  feature            text not null,  -- onboarding|bio|rerank|icebreaker|coach|moderation|wingman|profile-coach|seed|judge
   model              text not null,
   prompt_ver         text,
   input_tokens       int not null default 0,
@@ -620,6 +620,7 @@ type WingmanEvent =
 | POST  | `/api/chat/[matchId]/coach`       | `features/chat-coach/server`    | smart + cache, SSE  |
 | POST  | `/api/wingman`                    | `features/wingman/server`       | smart + tools, SSE  |
 | POST  | `/api/wingman/confirm`            | `features/wingman/server`       | fast (модерация)    |
+| POST  | `/api/profile-coach`              | `features/profile-coach/server` | smart + tools, SSE  |
 | GET   | `/api/admin/metrics`              | `entities/ai-call/server`       | —                   |
 
 Единый формат ошибок `{ error: { code, message } }` (хелпер в `shared/lib/http`): 400 — Zod, 401/403, 422 — модерация `block`, 429 — rate limit, 502 — сбой AI после ретраев.
@@ -694,23 +695,24 @@ E2E (Playwright, `e2e/*.spec.ts`): смоук главной уже есть; п
 
 Задачи выполняются по порядку зависимостей. **H** — зона, которую пишет человек (§15.3): агент создаёт только каркас с типами и `TODO(human)`.
 
-| ID   | День | Задача                                                                                                                      | Слайсы                                                                                                                  | Зависит от |
-| ---- | ---- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- |
-| T-01 | 1    | Каркас: Next.js, TS strict, Tailwind, shadcn/ui, алиасы, FSD-папки, Steiger, ESLint-правила §4.6, `npm run check`           | весь репо                                                                                                               | —          |
-| T-02 | 1    | Supabase: миграции §6, RLS, RPC, генерация типов, клиенты                                                                   | `shared/api/supabase`                                                                                                   | T-01       |
-| T-03 | 1    | `shared/config` (env) и `shared/ai`: клиент, логирование, цены, ретраи, фолбэк, `structured`, `stream`, `embed`, rate limit | `shared/config`, `shared/ai`                                                                                            | T-02       |
-| T-04 | 1    | Auth по email, `entities/viewer`, редиректы в `proxy.ts`, `app-shell`                                                       | `features/auth-by-email`, `entities/viewer`, `widgets/app-shell`                                                        | T-02       |
-| T-05 | 1    | Сид-скрипт и эмбеддинги                                                                                                     | `scripts/*`, `entities/profile`                                                                                         | T-03       |
-| T-06 | 2    | Свайпы, матч, колода (пока без ранжирования — случайный порядок)                                                            | `features/swipe-profile`, `widgets/swipe-deck`, `entities/profile`, `entities/match`, `pages/feed`                      | T-04       |
-| T-07 | 2    | Онбординг: UI, эндпоинты, сохранение. **Промпты и extract — H**                                                             | `features/onboarding`, `pages/onboarding`                                                                               | T-03, T-04 |
-| T-08 | 3    | `match_candidates`, retrieval, кэш объяснений, подключение к колоде. **Промпт реранкинга — H**                              | `features/rank-feed`, `widgets/swipe-deck`                                                                              | T-05, T-06 |
-| T-09 | 4    | Чат: список матчей, сообщения, Realtime, отправка                                                                           | `entities/message`, `features/send-message`, `widgets/chat-window`, `widgets/match-list`, `pages/matches`, `pages/chat` | T-06       |
-| T-10 | 4    | Модерация. **Промпт — H**                                                                                                   | `entities/message/server`                                                                                               | T-09       |
-| T-11 | 4    | Icebreakers и коуч: UI, SSE, token budget. **Промпты и caching-блоки — H**                                                  | `features/icebreakers`, `features/chat-coach`                                                                           | T-09       |
-| T-12 | 5    | Wingman: UI шагов, SSE, confirm, реализации инструментов. **Цикл и описания инструментов — H**                              | `features/wingman`, `widgets/wingman-panel`, `pages/wingman`                                                            | T-08, T-10 |
-| T-13 | 6    | Админка                                                                                                                     | `entities/ai-call`, `widgets/admin-dashboard`, `pages/admin`                                                            | T-03       |
-| T-14 | 6    | Evals: раннер, формат кейсов, отчёт. **Кейсы и рубрика судьи — H**                                                          | `evals/`                                                                                                                | T-08, T-10 |
-| T-15 | 7    | Полировка: мобильная вёрстка, состояния, демо-вход, README                                                                  | `features/demo-login`, все `pages`, `shared/ui`                                                                         | всё        |
+| ID     | День | Задача                                                                                                                      | Слайсы                                                                                                                  | Зависит от |
+| ------ | ---- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- |
+| T-01   | 1    | Каркас: Next.js, TS strict, Tailwind, shadcn/ui, алиасы, FSD-папки, Steiger, ESLint-правила §4.6, `npm run check`           | весь репо                                                                                                               | —          |
+| T-02   | 1    | Supabase: миграции §6, RLS, RPC, генерация типов, клиенты                                                                   | `shared/api/supabase`                                                                                                   | T-01       |
+| T-03   | 1    | `shared/config` (env) и `shared/ai`: клиент, логирование, цены, ретраи, фолбэк, `structured`, `stream`, `embed`, rate limit | `shared/config`, `shared/ai`                                                                                            | T-02       |
+| T-04   | 1    | Auth по email, `entities/viewer`, редиректы в `proxy.ts`, `app-shell`                                                       | `features/auth-by-email`, `entities/viewer`, `widgets/app-shell`                                                        | T-02       |
+| T-05   | 1    | Сид-скрипт и эмбеддинги                                                                                                     | `scripts/*`, `entities/profile`                                                                                         | T-03       |
+| T-06   | 2    | Свайпы, матч, колода (пока без ранжирования — случайный порядок)                                                            | `features/swipe-profile`, `widgets/swipe-deck`, `entities/profile`, `entities/match`, `pages/feed`                      | T-04       |
+| T-07   | 2    | Онбординг: UI, эндпоинты, сохранение. **Промпты и extract — H**                                                             | `features/onboarding`, `pages/onboarding`                                                                               | T-03, T-04 |
+| T-08   | 3    | `match_candidates`, retrieval, кэш объяснений, подключение к колоде. **Промпт реранкинга — H**                              | `features/rank-feed`, `widgets/swipe-deck`                                                                              | T-05, T-06 |
+| T-09   | 4    | Чат: список матчей, сообщения, Realtime, отправка                                                                           | `entities/message`, `features/send-message`, `widgets/chat-window`, `widgets/match-list`, `pages/matches`, `pages/chat` | T-06       |
+| T-10   | 4    | Модерация. **Промпт — H**                                                                                                   | `entities/message/server`                                                                                               | T-09       |
+| T-11   | 4    | Icebreakers и коуч: UI, SSE, token budget. **Промпты и caching-блоки — H**                                                  | `features/icebreakers`, `features/chat-coach`                                                                           | T-09       |
+| T-12   | 5    | Wingman: UI шагов, SSE, confirm, реализации инструментов. **Цикл и описания инструментов — H**                              | `features/wingman`, `widgets/wingman-panel`, `pages/wingman`                                                            | T-08, T-10 |
+| T-13   | 6    | Админка                                                                                                                     | `entities/ai-call`, `widgets/admin-dashboard`, `pages/admin`                                                            | T-03       |
+| T-14   | 6    | Evals: раннер, формат кейсов, отчёт. **Кейсы и рубрика судьи — H**                                                          | `evals/`                                                                                                                | T-08, T-10 |
+| T-15   | 7    | Полировка: мобильная вёрстка, состояния, демо-вход, README                                                                  | `features/demo-login`, все `pages`, `shared/ui`                                                                         | всё        |
+| KAN-39 | 8    | Profile Coach: мульти-агентная инфраструктура (инструменты, SSE, Server Action, UI). **Промпты и цикл агентов — H**         | `features/profile-coach`                                                                                                | T-12       |
 
 ---
 
