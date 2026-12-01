@@ -115,8 +115,9 @@ export async function GET(req: NextRequest) {
     const profiles = await getFeed(viewer.id, parsed.data.limit);
     return NextResponse.json({ profiles });
   } catch (err) {
+    console.error('feed failed:', err);
     return NextResponse.json(
-      { error: { code: 'feed_failed', message: err instanceof Error ? err.message : 'Unknown error' } },
+      { error: { code: 'feed_failed', message: 'Feed unavailable' } },
       { status: 500 },
     );
   }
