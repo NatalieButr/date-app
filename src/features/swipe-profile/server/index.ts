@@ -4,9 +4,10 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { requireViewer } from '@/entities/viewer/server';
 import { createSupabaseServerClient } from '@/shared/api/supabase/server';
-import { badRequest, unauthorized } from '@/shared/lib/http';
+import { badRequest, rateLimited, unauthorized } from '@/shared/lib/http';
 
 import { SwipeRequestSchema, type SwipeResponse } from '../model/schemas';
+import { rateLimit, RateLimitError } from '@/shared/ai';
 
 export async function handleSwipe(
   targetId: string,
@@ -30,10 +31,20 @@ export async function handleSwipe(
 }
 
 export async function POST(req: NextRequest) {
+
+  let viewer
+
   try {
-    await requireViewer();
+  viewer = await requireViewer();
   } catch {
     return unauthorized();
+  }
+
+  try {
+    await rateLimit(viewer.id, 'default');
+  } catch (e) {
+    if (e instanceof RateLimitError) return rateLimited();
+    throw e;
   }
 
   let body: unknown;
@@ -54,8 +65,10 @@ export async function POST(req: NextRequest) {
     const result = await handleSwipe(targetId, direction);
     return NextResponse.json(result);
   } catch (err) {
+    console.error('swipe failed:', err);
+    
     return NextResponse.json(
-      { error: { code: 'swipe_failed', message: err instanceof Error ? err.message : 'Unknown error' } },
+      { error: { code: 'swipe_failed', message: 'Swipe error' } },
       { status: 500 },
     );
   }
