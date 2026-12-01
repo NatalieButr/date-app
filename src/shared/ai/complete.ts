@@ -1,6 +1,12 @@
 import 'server-only';
 
-import type { Message, MessageParam, TextBlockParam, Tool, ToolChoice } from '@anthropic-ai/sdk/resources';
+import type {
+  Message,
+  MessageParam,
+  TextBlockParam,
+  Tool,
+  ToolChoice,
+} from '@anthropic-ai/sdk/resources';
 import { getAnthropic } from './client';
 import { modelFor } from './models';
 import { logAiCall } from './log';
@@ -15,6 +21,7 @@ export type Feature =
   | 'coach'
   | 'moderation'
   | 'wingman'
+  | 'profile-coach'
   | 'seed'
   | 'judge';
 
@@ -56,7 +63,11 @@ function extractUsage(message: Message): TokenUsage {
   };
 }
 
-async function attemptCall(opts: CallOptions, tier: 'smart' | 'fast', status: string): Promise<Message> {
+async function attemptCall(
+  opts: CallOptions,
+  tier: 'smart' | 'fast',
+  status: string,
+): Promise<Message> {
   const model = modelFor(tier);
   const client = getAnthropic();
   const start = Date.now();

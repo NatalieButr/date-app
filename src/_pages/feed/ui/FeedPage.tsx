@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 
 import { AppShell } from '@/widgets/app-shell';
 import { SwipeDeck } from '@/widgets/swipe-deck';
+import { ProfileCoachButton } from '@/features/profile-coach';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { requireViewer } from '@/entities/viewer/server';
 import { getFeed } from '@/features/rank-feed/server';
@@ -31,6 +32,7 @@ export function FeedPage() {
         <Suspense fallback={<FeedSkeleton />}>
           <FeedContent />
         </Suspense>
+        <ProfileCoachButton />
       </div>
     </AppShell>
   );
