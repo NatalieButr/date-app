@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 
 import { createSupabaseServerClient } from '@/shared/api/supabase/server';
 import { serverEnv } from '@/shared/config/env.server';
@@ -13,7 +14,8 @@ export interface ViewerSession {
   profile: ProfileRow;
 }
 
-export async function getCurrentViewer(): Promise<ViewerSession | null> {
+// cache(): AppShell and the page's requireViewer() share one lookup per request.
+export const getCurrentViewer = cache(async (): Promise<ViewerSession | null> => {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -29,7 +31,7 @@ export async function getCurrentViewer(): Promise<ViewerSession | null> {
   if (!parsed.success) return null;
 
   return { id: user.id, email: user.email, profile: parsed.data };
-}
+});
 
 export async function requireViewer(): Promise<ViewerSession> {
   const viewer = await getCurrentViewer();
