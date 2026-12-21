@@ -26,6 +26,10 @@ Allowed shell commands: `git diff`, `git log`, `git status`, `git show`, `npm ru
 
 - In H-zone files the agent added only types, signatures, Zod schemas and `throw new Error('TODO(human)')`. Any real prompt text or implementation there is a **Blocker**, unless the commit says Natallia asked for it.
 
+**Component structure**
+
+- New or changed `.tsx` over ~120 lines, more than 3 `useState`, or `fetch`/SSE/subscription logic inside a component is a **Should fix**: extract a hook to `model/` and sub-components. SSE must use `useSseStream`, not a hand-written reader loop.
+
 **FSD**
 
 - Imports only go down the layers; no imports between slices of one layer; outside a slice only `index.ts` / `server.ts`; no deep imports; no logic in root `app/` (one-line re-exports only). `npm run lint:fsd` passing is necessary, not sufficient.
