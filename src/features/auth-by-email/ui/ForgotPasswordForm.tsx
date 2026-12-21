@@ -6,8 +6,7 @@ import { useState } from 'react';
 import { useForm } from '@/shared/lib/hooks/useForm';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
-import { FormField } from '@/shared/ui/form-field';
-import { Input } from '@/shared/ui/input';
+import { TextField } from '@/shared/ui/text-field';
 
 import { ForgotPasswordSchema } from '../model/schemas';
 import { requestPasswordReset } from '../server/actions';
@@ -56,18 +55,17 @@ export function ForgotPasswordForm() {
       </CardHeader>
       <CardContent>
         <form onSubmit={form.handleSubmit} noValidate className="flex flex-col gap-4">
-          <FormField id="forgot-email" label="Email" error={form.fieldErrors.email}>
-            <Input
-              id="forgot-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={form.values.email ?? ''}
-              onChange={(e) => form.setValue('email', e.target.value)}
-              aria-invalid={Boolean(form.fieldErrors.email)}
-            />
-          </FormField>
+          <TextField
+            id="forgot-email"
+            label="Email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={form.values.email ?? ''}
+            error={form.fieldErrors.email}
+            onChange={(e) => form.setValue('email', e.target.value)}
+          />
           {form.serverError ? (
             <p role="alert" className="text-destructive text-sm">
               {form.serverError}
