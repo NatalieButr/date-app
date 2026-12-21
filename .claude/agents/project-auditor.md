@@ -28,6 +28,7 @@ Allowed shell: `git log|status|show|diff|ls-files`, `gh pr list|view`, `rg`, `ls
 2. **H-zone integrity** (CLAUDE.md "Human-authored zones"): list H-zone files that contain `TODO(human)` (still open) and any that were last changed by a commit whose message lacks the task key or an explicit user request. Report, don't judge authorship.
 3. **Architecture beyond Steiger**: `shared/ai` is the only importer of `@anthropic-ai/sdk`; every AI route calls `rateLimit()` before the model call; every AI call passes `feature` and `promptVer`; LLM output is Zod-validated; user content goes into XML tags; no secrets in `NEXT_PUBLIC_*`.
 4. **Test gaps**: each `app/**/page.tsx` / route has at least an unauthenticated e2e check in `e2e/`; each `model/schemas.ts` has a test in the slice's `__tests__/`; UI states (loading, empty, error) exist for each screen.
+   Also: list `.tsx` files over 120 lines or with more than 3 `useState` (Medium), and any hand-written SSE reader loop outside `src/shared/lib/hooks/useSseStream.ts` (Medium).
 5. **Hygiene**: open PRs older than 7 days or with failing checks (`gh pr list --json`); branches already merged but not deleted; `TODO(spec)` comments with no matching question in SPEC; leftover `console.log`.
 6. **Harness**: `.claude/settings.json` hooks reference files that exist and are executable; `/next-task` tool names match the connected Jira server; CLAUDE.md commands exist in `package.json`.
 
