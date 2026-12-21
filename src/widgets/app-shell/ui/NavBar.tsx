@@ -60,7 +60,15 @@ export function NavBar({ viewer }: NavBarProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          <Suspense fallback={<Skeleton className="h-8 w-8 rounded-full" />}>
+          <Suspense
+            fallback={
+              <Skeleton
+                role="status"
+                aria-label="Loading account"
+                className="h-8 w-8 rounded-full"
+              />
+            }
+          >
             <NavAvatar viewer={viewer} />
           </Suspense>
           <form action={signOut}>
