@@ -19,3 +19,6 @@ supabase/.branches/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Claude harness
+.claude/.allow-h-zone

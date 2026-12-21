@@ -3,43 +3,46 @@ description: Pick the next agent task from Jira (or a specified one) and impleme
 argument-hint: [Jira issue key, e.g. KAN-7]
 ---
 
-Work with Jira via the `atlassian` MCP server.
+Work with Jira via the `atlassian` MCP server. Get `cloudId` once from `getAccessibleAtlassianResources` and reuse it. Never delete Jira issues or comments.
 
-## 0. Close merged PRs
+## 0. Preflight
 
-Before picking a new task, check whether any previously opened PRs have been merged into `main` and close out their Jira issues:
-
-- Search for issues with label `agent` and status `In Review` via `searchJiraIssuesUsingJql`: `labels = agent AND status = "In Review"`.
-- For each issue found, look for a GitHub PR URL in its comments (the agent always posts one). Run `gh pr view <number> --json mergedAt,state` to check if it has been merged into `main`.
-- If the PR is merged (`mergedAt` is not null and `state` is `MERGED`) → transition the issue to Done via `transitionJiraIssue`.
-- If none are merged, continue.
+- `git status` must be clean and you must know the current branch. If the previous task's PR is merged (`gh pr view <n> --json state,mergedAt`), do not commit on its branch.
+- `git fetch origin`. All new branches start from `origin/main`.
+- Close merged PRs: `searchJiraIssuesUsingJql` with `labels = agent AND status = "In Review"`. For each issue take the PR URL from its comments and run `gh pr view <number> --json mergedAt,state`. If `state` is `MERGED` → `getTransitionsForJiraIssue` + `transitionJiraIssue` to Done. Otherwise leave it.
 
 ## 1. Pick a task
 
-- If a key was passed (`$ARGUMENTS`) — fetch that issue via `getJiraIssue`.
-- Otherwise search via `searchJiraIssuesUsingJql`: `labels = agent AND statusCategory = "To Do" ORDER BY created ASC` in the Spark project. Take the first one whose blocking issues (`is blocked by`) are all Done.
-- If the issue has label `human` — stop and tell me it is my task.
-- Show me the key, title and description, and find it in SPEC §14.
+- If a key was passed (`$ARGUMENTS`) — `getJiraIssue`.
+- Otherwise `searchJiraIssuesUsingJql`: `labels = agent AND statusCategory = "To Do" ORDER BY created ASC` in project KAN. Take the first one whose `is blocked by` issues are all Done.
+- Label `human` → stop and tell me it is my task.
+- Show key, title, description, and the matching row in SPEC §14 (if the row is missing, say so — the task will need one).
 
 ## 2. Plan (no code yet)
 
-- Read the relevant SPEC sections (§4, §15, and the feature section) and CLAUDE.md.
-- Draft a plan: which files you will create or change, which public API exports you will add, which H-zone files will get only a scaffold with `TODO(human)`.
-- **Wait for my "ok".** Do not write code before confirmation.
+- Read SPEC §4, §15 and the feature's section, plus CLAUDE.md.
+- Output the plan: files to create/change, new public API exports, which H-zone files get only a `TODO(human)` scaffold, which SPEC sections change (endpoint table §10, `ai_calls.feature` comment §6, §14 row, §12 env), whether the task touches UI (→ e2e required).
+- **Wait for my "ok".** No code before it.
 
 ## 3. Implementation
 
-- After "ok" move the issue to In Progress via `listJiraIssueTransitions` + `transitionJiraIssue`.
-- Create a branch `feature/<key>-<short-name>` from the main branch (`main`).
-- Implement the task following CLAUDE.md rules. H zones — scaffold only.
-- Run `npm run check` and bring it to green. If the task changes UI — add or update an e2e test in `e2e/` and run `npm run test:e2e`. Do not run `npm run seed` or `npm run eval`.
-- Run `npm run build` and bring it to green. This catches Next.js build errors (CSS, bundling, missing env vars) that `npm run check` does not. If the build fails only because required env vars are not filled in `.env.local`, note it explicitly in the report as "build unverified — env vars missing" and proceed.
-- Commit: `<type>(<key>): <what was done>`.
-- Run the `code-reviewer` subagent on the branch. Fix every Blocker and every Should fix (or explain in the report why not), commit the fixes, and run the review again. Repeat until the verdict is APPROVE, at most 3 rounds; if it is still REQUEST_CHANGES after that, stop and show me the report. Never edit H-zone files beyond the scaffold to satisfy the reviewer — list those findings for me instead.
-- If `origin` is configured — push the branch; if `gh` is available — open a PR to the main branch with the final review summary in the description. Do not merge yourself.
+- After "ok": transition to In Progress, then `git checkout -b feature/<key>-<short-name> origin/main`.
+- Implement per CLAUDE.md. H zones — scaffold only; a PreToolUse hook (`.claude/hooks/guard-h-zone.sh`) blocks anything else. If I explicitly ask you to write an H zone, ask me to `touch .claude/.allow-h-zone` first; never create that file yourself.
+- Contract changes (endpoint, table, env, `Feature` union) update SPEC.md and `.env.example` in the same change (Definition of done 3–4).
+- UI change → write/update the e2e test **now**, before review.
+- Gates, in order, each must be green: `npm run check` → `npm run test:e2e` (UI tasks) → `npm run build`. If build fails only on missing `.env.local` vars, report "build unverified — env vars missing". Never run `npm run seed` or `npm run eval`.
+- Commit `<type>(<key>): <what>`; commit message ends with the attribution line from the session reminder.
+- Run the `code-reviewer` subagent on the committed branch (it diffs against `main`, so commit first). Fix every Blocker and Should fix, commit, re-run; max 3 rounds, then stop and show me the report. H-zone findings are listed for me, not fixed.
+- Findings out of scope for this task → create a Jira task for each (`labels: ["agent"]` or `["human"]` in the Labels field, not in the description), not just a PR note.
+- Push and open the PR to `main` with the final review summary. Do not merge. Bind it with the ccd_pr tools.
+- Wait for CI (Build · Playwright) to be green via the PR status before calling the task done.
 
 ## 4. Jira report
 
-- Add a comment via `addOrEditJiraIssueComment`: what was done, changed slices, new public API exports, remaining `TODO(human)` and `TODO(spec)`, final review verdict and any "Notes for Natallia", PR link (if any).
-- Move the issue to In Review. If that status does not exist — leave it In Progress and tell me.
-- Do not move the issue to Done manually. It will be moved to Done automatically at the start of the next `/next-task` run once the PR is merged into `main` (see step 0).
+- `addCommentToJiraIssue`: what was done, changed slices, new public API exports, remaining `TODO(human)` / `TODO(spec)`, review verdict and "Notes for Natallia", PR link, created follow-up issues.
+- Transition to In Review (leave In Progress and tell me if the status is missing).
+- Never move to Done by hand — step 0 of the next run does it after the merge.
+
+## 5. Report to me
+
+Five lines max: PR link, gates status (check / e2e / build / CI), reviewer verdict, what is left for me (H zones), follow-up issues created.
