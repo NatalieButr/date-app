@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from '@/shared/lib/hooks/useForm';
+import { useForm } from '@/shared/lib/form/useForm';
 import { Button } from '@/shared/ui/button';
 import { FormField } from '@/shared/ui/form-field';
 import { TextField } from '@/shared/ui/text-field';

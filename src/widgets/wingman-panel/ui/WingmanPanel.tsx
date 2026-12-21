@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { WingmanEventSchema } from '@/features/wingman';
-import { useSseStream } from '@/shared/lib/hooks/useSseStream';
+import { useSseStream } from '@/shared/lib/sse/useSseStream';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Skeleton } from '@/shared/ui/skeleton';

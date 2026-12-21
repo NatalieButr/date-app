@@ -36,6 +36,7 @@ src/
 - Outside a slice — only its public API: `index.ts` (client-safe) or `server.ts` (server-only). Deep imports (`@/features/x/ui/Y`) are forbidden.
 - `shared` is imported by file: `@/shared/ui/button`, `@/shared/lib/utils`, `@/shared/config/env.server`, `@/shared/api/supabase/server`.
 - Segments: `ui/`, `model/`, `api/` (client requests), `server/` (server-only), `lib/`, `config/`.
+- Segment and folder names describe purpose, not file type: no `hooks/`, `components/`, `types/`, `utils/` folders. React hooks of a slice live flat in its `model/` (one `useX.ts` per file). Shared code goes in `shared/lib/<area>/` (e.g. `form/`, `sse/`), one focus area per folder with a short README.
 - Alias: `@/*` → `src/*`.
 
 ## Conventions
@@ -75,7 +76,7 @@ src/
 - Primitives come from `@/shared/ui/*`. New components — `npx shadcn@latest add <name>`: `components.json` is configured so they land in `src/shared/ui`.
 - Every screen has loading (Skeleton), empty, and error states.
 - Mobile-first, from 360 px.
-- Component size: a `.tsx` file stays under ~120 lines (ESLint `max-lines` warns). More than 3 `useState`, or any `fetch`/SSE/subscription inside a component → move it to a hook in `model/` (or `@/shared/lib` if reused across slices). Extract repeated list items into their own component. SSE endpoints are consumed with `useSseStream` (`@/shared/lib/hooks/useSseStream`), never hand-rolled.
+- Component size: a `.tsx` file stays under ~120 lines (ESLint `max-lines` warns). More than 3 `useState`, or any `fetch`/SSE/subscription inside a component → move it to a hook in `model/` (or `@/shared/lib` if reused across slices). Extract repeated list items into their own component. SSE endpoints are consumed with `useSseStream` (`@/shared/lib/sse/useSseStream`), never hand-rolled.
 
 ### Tests
 
