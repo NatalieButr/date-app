@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { useForm } from '@/shared/lib/hooks/useForm';
+import { useForm } from '@/shared/lib/form/useForm';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { TextField } from '@/shared/ui/text-field';

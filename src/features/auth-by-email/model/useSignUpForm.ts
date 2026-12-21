@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from '@/shared/lib/hooks/useForm';
+import { useForm } from '@/shared/lib/form/useForm';
 
 import { signUp } from '../server/actions';
 import { SignUpFormSchema } from './schemas';
