@@ -2,8 +2,8 @@
 
 import { useForm } from '@/shared/lib/hooks/useForm';
 
-import { signIn } from '../../server/actions';
-import { LoginSchema } from '../schemas';
+import { signIn } from '../server/actions';
+import { LoginSchema } from './schemas';
 
 export function useSignInForm() {
   return useForm({

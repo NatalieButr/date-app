@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { TextField } from '@/shared/ui/text-field';
 
-import { useSignInForm } from '../model/hooks/useSignInForm';
+import { useSignInForm } from '../model/useSignInForm';
 import { AuthCard } from './AuthCard';
 
 export function SignInCard() {
