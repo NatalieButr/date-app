@@ -10,6 +10,7 @@ Work with Jira via the `atlassian` MCP server. Get `cloudId` once from `getAcces
 - `git status` must be clean and you must know the current branch. If the previous task's PR is merged (`gh pr view <n> --json state,mergedAt`), do not commit on its branch.
 - `git fetch origin`. All new branches start from `origin/main`.
 - Close merged PRs: `searchJiraIssuesUsingJql` with `labels = agent AND status = "In Review"`. For each issue take the PR URL from its comments and run `gh pr view <number> --json mergedAt,state`. If `state` is `MERGED` → `getTransitionsForJiraIssue` + `transitionJiraIssue` to Done. Otherwise leave it.
+- Run the `project-auditor` subagent and show me only its High findings (full report via `/audit`). If a High finding touches the task you are about to pick, mention it in the plan.
 
 ## 1. Pick a task
 
