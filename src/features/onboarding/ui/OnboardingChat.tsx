@@ -110,7 +110,7 @@ export function OnboardingChat({ messages, onMessagesChange, onDone, basicInfo, 
         onKeyDown={handleKeyDown}
         placeholder="Type a message… (Enter to send)"
         aria-label="Your message"
-        className="min-h-[80px] resize-none"
+        className="min-h-20 resize-none"
         disabled={streaming || disabled}
       />
 
