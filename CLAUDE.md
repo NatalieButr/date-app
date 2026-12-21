@@ -75,6 +75,7 @@ src/
 - Primitives come from `@/shared/ui/*`. New components — `npx shadcn@latest add <name>`: `components.json` is configured so they land in `src/shared/ui`.
 - Every screen has loading (Skeleton), empty, and error states.
 - Mobile-first, from 360 px.
+- Component size: a `.tsx` file stays under ~120 lines (ESLint `max-lines` warns). More than 3 `useState`, or any `fetch`/SSE/subscription inside a component → move it to a hook in `model/` (or `@/shared/lib` if reused across slices). Extract repeated list items into their own component. SSE endpoints are consumed with `useSseStream` (`@/shared/lib/hooks/useSseStream`), never hand-rolled.
 
 ### Tests
 
@@ -120,20 +121,20 @@ npm run dev                    # http://localhost:3000
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Local development server |
-| `npm run build` | Production build |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint |
-| `npm run lint:fsd` | `steiger ./src` |
-| `npm run test` | Vitest |
-| `npm run check` | typecheck + lint + lint:fsd + test |
-| `npm run test:e2e` | Playwright e2e (`e2e/`), starts dev server automatically |
-| `npm run test:e2e:ui` | Playwright in UI mode |
-| `npm run db:types` | Generate Supabase types |
-| `npm run seed` | Seed profiles (`--reset` to recreate) |
-| `npm run eval` | Evals (uses API credits) |
+| Command               | What it does                                             |
+| --------------------- | -------------------------------------------------------- |
+| `npm run dev`         | Local development server                                 |
+| `npm run build`       | Production build                                         |
+| `npm run typecheck`   | `tsc --noEmit`                                           |
+| `npm run lint`        | ESLint                                                   |
+| `npm run lint:fsd`    | `steiger ./src`                                          |
+| `npm run test`        | Vitest                                                   |
+| `npm run check`       | typecheck + lint + lint:fsd + test                       |
+| `npm run test:e2e`    | Playwright e2e (`e2e/`), starts dev server automatically |
+| `npm run test:e2e:ui` | Playwright in UI mode                                    |
+| `npm run db:types`    | Generate Supabase types                                  |
+| `npm run seed`        | Seed profiles (`--reset` to recreate)                    |
+| `npm run eval`        | Evals (uses API credits)                                 |
 
 ## Jira (MCP)
 

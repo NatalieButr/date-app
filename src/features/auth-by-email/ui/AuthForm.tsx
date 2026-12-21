@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { FormField } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
-import { useForm } from '@/shared/lib/useForm';
+import { useForm } from '@/shared/lib/hooks/useForm';
 
 import { LoginSchema, SignUpFormSchema } from '../model/schemas';
 import { signIn, signUp } from '../server/actions';
