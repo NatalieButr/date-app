@@ -13,7 +13,7 @@ interface TextFieldProps extends Omit<ComponentProps<typeof Input>, 'id'> {
 export function TextField({ id, label, error, ...inputProps }: TextFieldProps) {
   return (
     <FormField id={id} label={label} error={error}>
-      <Input id={id} aria-invalid={Boolean(error)} {...inputProps} />
+      <Input {...inputProps} id={id} aria-invalid={Boolean(error)} />
     </FormField>
   );
 }
