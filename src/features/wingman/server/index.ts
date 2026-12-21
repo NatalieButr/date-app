@@ -7,6 +7,7 @@ import { createMessage, listMessages, moderateMessage } from '@/entities/message
 import { requireViewer } from '@/entities/viewer/server';
 import { rateLimit, RateLimitError } from '@/shared/ai';
 import { badRequest, rateLimited, unauthorized } from '@/shared/lib/http';
+import { createSseStream, SSE_HEADERS } from '@/shared/lib/sse/createSseStream';
 
 import { WingmanBodySchema, WingmanConfirmBodySchema, type WingmanEvent } from '../model/schemas';
 import { wingmanLoop, type ToolDispatch } from './loop';
@@ -15,12 +16,6 @@ import { getProfileTool } from './tools/getProfile';
 import { getMyMatchesTool } from './tools/getMyMatches';
 import { suggestDateIdeasTool } from './tools/suggestDateIdeas';
 import { draftMessageTool } from './tools/draftMessage';
-
-const SSE_HEADERS = {
-  'Content-Type': 'text/event-stream',
-  'Cache-Control': 'no-cache',
-  Connection: 'keep-alive',
-};
 
 export async function wingmanPOST(req: NextRequest): Promise<Response> {
   let viewer;
@@ -51,27 +46,16 @@ export async function wingmanPOST(req: NextRequest): Promise<Response> {
     draft_message: (input) => draftMessageTool(viewerId, input),
   };
 
-  const encoder = new TextEncoder();
-
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const send = (event: WingmanEvent) => {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
-      };
-
-      try {
-        await wingmanLoop(viewerId, query, toolDispatch, send);
-      } catch (err) {
-        const message =
-          err instanceof Error && err.message.startsWith('TODO')
-            ? 'Agent not yet implemented'
-            : 'An unexpected error occurred';
-        send({ type: 'error', message });
-      } finally {
-        controller.close();
-      }
-    },
-  });
+  const stream = createSseStream<WingmanEvent>(
+    (send) => wingmanLoop(viewerId, query, toolDispatch, send),
+    (err): WingmanEvent => ({
+      type: 'error',
+      message:
+        err instanceof Error && err.message.startsWith('TODO')
+          ? 'Agent not yet implemented'
+          : 'An unexpected error occurred',
+    }),
+  );
 
   return new Response(stream, { headers: SSE_HEADERS });
 }
