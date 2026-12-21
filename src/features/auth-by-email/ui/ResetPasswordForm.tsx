@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { useForm } from '@/shared/lib/hooks/useForm';
+import { useForm } from '@/shared/lib/form/useForm';
 import { createSupabaseBrowserClient } from '@/shared/api/supabase/browser';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
