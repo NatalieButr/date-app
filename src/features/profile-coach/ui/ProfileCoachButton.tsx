@@ -1,6 +1,6 @@
 'use client';
 
-import { useSseStream } from '@/shared/lib/useSseStream';
+import { useSseStream } from '@/shared/lib/hooks/useSseStream';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 

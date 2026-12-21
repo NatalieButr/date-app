@@ -6,7 +6,7 @@ import { WingmanEventSchema } from '@/features/wingman';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { useSseStream } from '@/shared/lib/useSseStream';
+import { useSseStream } from '@/shared/lib/hooks/useSseStream';
 
 import { useSendDraft } from '../model/useSendDraft';
 import { DraftCard } from './DraftCard';

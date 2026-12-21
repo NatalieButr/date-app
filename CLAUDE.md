@@ -75,7 +75,7 @@ src/
 - Primitives come from `@/shared/ui/*`. New components — `npx shadcn@latest add <name>`: `components.json` is configured so they land in `src/shared/ui`.
 - Every screen has loading (Skeleton), empty, and error states.
 - Mobile-first, from 360 px.
-- Component size: a `.tsx` file stays under ~120 lines (ESLint `max-lines` warns). More than 3 `useState`, or any `fetch`/SSE/subscription inside a component → move it to a hook in `model/` (or `@/shared/lib` if reused across slices). Extract repeated list items into their own component. SSE endpoints are consumed with `useSseStream` (`@/shared/lib/useSseStream`), never hand-rolled.
+- Component size: a `.tsx` file stays under ~120 lines (ESLint `max-lines` warns). More than 3 `useState`, or any `fetch`/SSE/subscription inside a component → move it to a hook in `model/` (or `@/shared/lib` if reused across slices). Extract repeated list items into their own component. SSE endpoints are consumed with `useSseStream` (`@/shared/lib/hooks/useSseStream`), never hand-rolled.
 
 ### Tests
 
