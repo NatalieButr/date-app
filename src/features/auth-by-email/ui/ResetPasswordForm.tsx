@@ -6,8 +6,7 @@ import { useForm } from '@/shared/lib/hooks/useForm';
 import { createSupabaseBrowserClient } from '@/shared/api/supabase/browser';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
-import { FormField } from '@/shared/ui/form-field';
-import { Input } from '@/shared/ui/input';
+import { TextField } from '@/shared/ui/text-field';
 
 import { ResetPasswordSchema } from '../model/schemas';
 import { resetPassword } from '../server/actions';
@@ -71,31 +70,25 @@ function ResetForm() {
       </CardHeader>
       <CardContent>
         <form onSubmit={form.handleSubmit} noValidate className="flex flex-col gap-4">
-          <FormField id="reset-password" label="New password" error={form.fieldErrors.password}>
-            <Input
-              id="reset-password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              value={form.values.password ?? ''}
-              onChange={(e) => form.setValue('password', e.target.value)}
-              aria-invalid={Boolean(form.fieldErrors.password)}
-            />
-          </FormField>
-          <FormField
+          <TextField
+            id="reset-password"
+            label="New password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            value={form.values.password ?? ''}
+            error={form.fieldErrors.password}
+            onChange={(e) => form.setValue('password', e.target.value)}
+          />
+          <TextField
             id="reset-confirm-password"
             label="Confirm new password"
+            type="password"
+            autoComplete="new-password"
+            value={form.values.confirmPassword ?? ''}
             error={form.fieldErrors.confirmPassword}
-          >
-            <Input
-              id="reset-confirm-password"
-              type="password"
-              autoComplete="new-password"
-              value={form.values.confirmPassword ?? ''}
-              onChange={(e) => form.setValue('confirmPassword', e.target.value)}
-              aria-invalid={Boolean(form.fieldErrors.confirmPassword)}
-            />
-          </FormField>
+            onChange={(e) => form.setValue('confirmPassword', e.target.value)}
+          />
           {form.serverError ? (
             <p role="alert" className="text-destructive text-sm">
               {form.serverError}

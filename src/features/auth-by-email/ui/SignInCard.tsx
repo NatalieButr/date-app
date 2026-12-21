@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 
+import { TextField } from '@/shared/ui/text-field';
+
 import { useSignInForm } from '../model/useAuthForms';
 import { AuthCard } from './AuthCard';
-import { AuthField } from './AuthField';
 
 export function SignInCard() {
   const form = useSignInForm();
@@ -19,7 +20,7 @@ export function SignInCard() {
       serverError={form.serverError}
       onSubmit={form.handleSubmit}
     >
-      <AuthField
+      <TextField
         id="login-email"
         label="Email"
         name="email"
@@ -28,9 +29,9 @@ export function SignInCard() {
         placeholder="you@example.com"
         value={form.values.email ?? ''}
         error={form.fieldErrors.email}
-        onChange={(v) => form.setValue('email', v)}
+        onChange={(e) => form.setValue('email', e.target.value)}
       />
-      <AuthField
+      <TextField
         id="login-password"
         label="Password"
         name="password"
@@ -38,7 +39,7 @@ export function SignInCard() {
         autoComplete="current-password"
         value={form.values.password ?? ''}
         error={form.fieldErrors.password}
-        onChange={(v) => form.setValue('password', v)}
+        onChange={(e) => form.setValue('password', e.target.value)}
       />
       <Link
         href="/forgot-password"
