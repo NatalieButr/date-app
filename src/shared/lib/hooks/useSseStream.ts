@@ -88,6 +88,7 @@ export function useSseStream<E extends SseEventBase>(url: string, schema: ZodTyp
             const parsed = schema.safeParse(json);
             if (!parsed.success) continue;
             const event = parsed.data;
+            // `as` below: TS cannot narrow a generic E by its `type` discriminant; the schema guarantees the shape.
 
             if (event.type === 'step') {
               setSteps((prev) => [...prev, event as Extract<E, { type: 'step' }>]);
