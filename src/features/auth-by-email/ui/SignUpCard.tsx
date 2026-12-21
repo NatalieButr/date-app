@@ -2,7 +2,7 @@
 
 import { TextField } from '@/shared/ui/text-field';
 
-import { useSignUpForm } from '../model/useAuthForms';
+import { useSignUpForm } from '../model/hooks/useSignUpForm';
 import { AuthCard } from './AuthCard';
 
 export function SignUpCard() {
