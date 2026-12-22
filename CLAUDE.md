@@ -46,7 +46,7 @@ src/
 - `strict: true` plus `noUncheckedIndexedAccess`. No `any`, `@ts-ignore`, or `as` without a comment explaining why it can't be done otherwise.
 - Named exports. `default` only where Next.js requires it (`app/**`).
 - Names: components — `PascalCase.tsx`, other files — `camelCase.ts`, slice folders — `kebab-case`.
-- Props types are named `<Component>Props` (`MetricsTableProps`), never a bare `Props`: a bare name is indistinguishable in stack traces, IDE hints and imports.
+- Props types are named `<Component>Props` (`MetricsTableProps`), never a bare `Props`: a bare name is indistinguishable in IDE hints, error messages and imports.
 - DB types — only from the generated `src/shared/api/supabase/database.types.ts`, never edited by hand.
 
 ### Zod
