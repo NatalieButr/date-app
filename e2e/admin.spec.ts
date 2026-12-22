@@ -106,6 +106,26 @@ test.describe('AdminDashboard behaviour (KAN-41)', () => {
     await expect(page.getByRole('table', { name: 'AI call metrics' })).toBeVisible();
   });
 
+  test('hides the previous error while a new request is loading', async ({ page }) => {
+    let calls = 0;
+    await page.route(METRICS_URL, async (route) => {
+      calls += 1;
+      if (calls === 1) {
+        await route.fulfill({ status: 500, json: { error: { message: 'Boom' } } });
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 600));
+      await route.fulfill({ status: 500, json: { error: { message: 'Second' } } });
+    });
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText('Boom');
+
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByRole('button', { name: 'Loading…' })).toBeDisabled();
+    await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText('Second');
+  });
+
   test('disables the form and hides results while loading', async ({ page }) => {
     await page.route(METRICS_URL, async (route) => {
       await new Promise((r) => setTimeout(r, 600));

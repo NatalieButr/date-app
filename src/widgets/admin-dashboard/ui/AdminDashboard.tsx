@@ -27,7 +27,7 @@ export function AdminDashboard({ initial }: AdminDashboardProps) {
         loading={loading}
       />
 
-      {error ? (
+      {error && !loading ? (
         <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
           {error}
         </p>

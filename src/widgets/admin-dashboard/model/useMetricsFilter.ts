@@ -9,7 +9,7 @@ import { toDateInput } from './format';
 interface MetricsFilterState {
   summary: MetricsSummary;
   error: string;
-  /** Last submitted range: the form resets to it after each action. */
+  /** Last submitted range: React 19 resets the form after each action, to these defaults. */
   from: string;
   to: string;
 }

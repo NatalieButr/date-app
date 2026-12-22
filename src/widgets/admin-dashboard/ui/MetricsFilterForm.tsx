@@ -9,17 +9,14 @@ interface MetricsFilterFormProps {
   loading: boolean;
 }
 
-function DateField({
-  id,
-  label,
-  defaultValue,
-  disabled,
-}: {
+interface DateFieldProps {
   id: string;
   label: string;
   defaultValue: string;
   disabled: boolean;
-}) {
+}
+
+function DateField({ id, label, defaultValue, disabled }: DateFieldProps) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-xs text-muted-foreground">
