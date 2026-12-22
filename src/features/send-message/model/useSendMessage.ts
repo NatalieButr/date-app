@@ -37,8 +37,14 @@ export function useSendMessage({ matchId, onOptimistic, onSent }: UseSendMessage
         // cast: only used to reach `message`, which MessageSchema then validates
         const payload = (await res.json()) as { message?: unknown };
         const parsed = MessageSchema.safeParse(payload.message);
-        // an unexpected body is not an error: the message is stored and Realtime delivers it
-        if (parsed.success) onSent?.(parsed.data);
+        if (parsed.success) {
+          onSent?.(parsed.data);
+        } else {
+          // stored on the server but we cannot show it from the response; Realtime may still deliver it
+          setError(
+            'Message sent, but it may not appear right away. Reload the chat if it is missing.',
+          );
+        }
       } catch {
         setError('Network error. Please try again.');
         onRejected(body);

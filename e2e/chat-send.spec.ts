@@ -76,6 +76,16 @@ test.describe('Sending a message (KAN-48)', () => {
     await expect(page.getByRole('textbox', { name: 'Message', exact: true })).toHaveValue(BODY);
   });
 
+  test('tells the user when the server accepted the message but returned an unexpected body', async ({
+    page,
+  }) => {
+    await page.route(SEND_URL, (route) => route.fulfill({ status: 201, json: { ok: true } }));
+
+    await send(page, BODY);
+    await expect(page.getByText('Message sent, but it may not appear right away.')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Message', exact: true })).toHaveValue('');
+  });
+
   test('removes the pending message and restores the text on a network error', async ({ page }) => {
     await page.route(SEND_URL, (route) => route.abort());
 
