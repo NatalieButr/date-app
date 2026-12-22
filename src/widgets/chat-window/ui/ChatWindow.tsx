@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { MessageBubble, subscribeToMatch, type Message } from '@/entities/message';
-import { applyRealtime } from '../lib/applyRealtime';
+import { MessageBubble, type Message } from '@/entities/message';
 import { CoachButton } from '@/features/chat-coach';
 import { IcebreakersButton } from '@/features/icebreakers';
 import { SendMessageForm } from '@/features/send-message';
 import { Skeleton } from '@/shared/ui/skeleton';
+
+import { useChatMessages } from '../model/useChatMessages';
 
 interface ChatWindowProps {
   matchId: string;
@@ -24,60 +25,21 @@ export function ChatWindow({
   supabaseUrl,
   supabaseKey,
 }: ChatWindowProps) {
-  const [messages, setMessages] = useState<Message[]>(() =>
-    [...initialMessages].sort(
-      (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-    ),
-  );
-  const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(initialMessages.length === 50);
+  const { messages, loading, hasMore, loadMore, showPending, confirmSent } = useChatMessages({
+    matchId,
+    viewerId,
+    initialMessages,
+    supabaseUrl,
+    supabaseKey,
+  });
+  const [inputValue, setInputValue] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const unsubscribe = subscribeToMatch(supabaseUrl, supabaseKey, matchId, (newMessage) => {
-      setMessages((prev) => applyRealtime(prev, newMessage, viewerId));
-    });
-    return unsubscribe;
-  }, [matchId, supabaseUrl, supabaseKey, viewerId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  async function loadMore() {
-    const oldest = messages[0];
-    if (!oldest || loading) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/chat/${matchId}/messages?before=${oldest.id}&limit=50`);
-      if (!res.ok) return;
-      const data = (await res.json()) as { messages: Message[] };
-      const older = (data.messages ?? []).sort(
-        (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-      );
-      setMessages((prev) => [...older, ...prev]);
-      setHasMore(older.length === 50);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   const hasSentMessage = messages.some((m) => m.sender_id === viewerId);
-
-  const [inputValue, setInputValue] = useState('');
-
-  function handleOptimistic(body: string) {
-    const optimistic: Message = {
-      id: `optimistic-${Date.now()}`,
-      match_id: matchId,
-      sender_id: viewerId,
-      body,
-      moderation: 'ok',
-      mod_reason: null,
-      created_at: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, optimistic]);
-  }
 
   return (
     <div className="flex flex-col h-full">
@@ -121,7 +83,8 @@ export function ChatWindow({
         {hasSentMessage && <CoachButton matchId={matchId} />}
         <SendMessageForm
           matchId={matchId}
-          onOptimistic={handleOptimistic}
+          onOptimistic={showPending}
+          onSent={confirmSent}
           value={inputValue}
           onValueChange={setInputValue}
         />

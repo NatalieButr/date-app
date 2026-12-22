@@ -1,23 +1,14 @@
 import type { Message } from '@/entities/message';
 
 /**
- * Pure state-update function used by ChatWindow's subscribeToMatch callback.
+ * Pure state-update function for messages that arrive from outside the send flow
+ * (Realtime delivery, or the POST response).
  *
- * Rules (applied in order):
- * 1. Exact-id match → return prev unchanged (guards against double Realtime delivery).
- * 2. sender_id === viewerId → replace the first optimistic-* entry with matching body
- *    so the aria-live region announces the message only once.
- * 3. Otherwise → append.
+ * An exact-id match returns `prev` unchanged: the same message reaches us twice
+ * (POST response and Realtime), and the aria-live region must announce it only once.
+ * Otherwise the message is appended.
  */
-export function applyRealtime(prev: Message[], msg: Message, viewerId: string): Message[] {
+export function applyRealtime(prev: Message[], msg: Message): Message[] {
   if (prev.some((m) => m.id === msg.id)) return prev;
-  if (msg.sender_id === viewerId) {
-    const idx = prev.findIndex((m) => m.id.startsWith('optimistic-') && m.body === msg.body);
-    if (idx !== -1) {
-      const next = [...prev];
-      next[idx] = msg;
-      return next;
-    }
-  }
   return [...prev, msg];
 }

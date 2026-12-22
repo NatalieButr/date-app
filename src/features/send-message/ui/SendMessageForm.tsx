@@ -1,13 +1,19 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import type { Message } from '@/entities/message';
 import { Button } from '@/shared/ui/button';
 import { Textarea } from '@/shared/ui/textarea';
 
+import { useSendMessage } from '../model/useSendMessage';
+
 interface SendMessageFormProps {
   matchId: string;
+  /** Show the pending bubble; runs inside a transition and is rolled back if the send fails. */
   onOptimistic?: (body: string) => void;
+  /** The server stored the message. */
+  onSent?: (message: Message) => void;
   /** When provided, the input becomes controlled by the parent. */
   value?: string;
   onValueChange?: (v: string) => void;
@@ -16,13 +22,14 @@ interface SendMessageFormProps {
 export function SendMessageForm({
   matchId,
   onOptimistic,
+  onSent,
   value: externalValue,
   onValueChange,
 }: SendMessageFormProps) {
   const [internalValue, setInternalValue] = useState('');
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const wasSending = useRef(false);
+  const { sending, error, send } = useSendMessage({ matchId, onOptimistic, onSent });
 
   const isControlled = externalValue !== undefined;
   const value = isControlled ? externalValue : internalValue;
@@ -35,42 +42,24 @@ export function SendMessageForm({
     }
   }
 
-  async function handleSubmit(e: React.SyntheticEvent) {
+  // the textarea is disabled while sending, so focus returns once the send settles
+  useEffect(() => {
+    if (wasSending.current && !sending) textareaRef.current?.focus();
+    wasSending.current = sending;
+  }, [sending]);
+
+  function handleSubmit(e: React.SyntheticEvent) {
     e.preventDefault();
     const body = value.trim();
     if (!body || sending) return;
-
-    setSending(true);
-    setError(null);
-    onOptimistic?.(body);
     setValue('');
-
-    try {
-      const res = await fetch(`/api/chat/${matchId}/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ body }),
-      });
-
-      if (!res.ok) {
-        const data = (await res.json()) as { error?: { message?: string } };
-        const msg = data.error?.message ?? 'Failed to send message';
-        setError(msg);
-        setValue(body);
-      }
-    } catch {
-      setError('Network error. Please try again.');
-      setValue(body);
-    } finally {
-      setSending(false);
-      textareaRef.current?.focus();
-    }
+    send(body, setValue);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      void handleSubmit(e);
+      handleSubmit(e);
     }
   }
 

@@ -10,7 +10,7 @@ export function ChatLogTestPage() {
       <div className="h-96 border rounded-lg overflow-hidden">
         <ChatWindow
           matchId="00000000-0000-0000-0000-000000000000"
-          viewerId="00000000-0000-0000-0000-000000000001"
+          viewerId="11111111-1111-4111-8111-111111111111"
           initialMessages={[]}
           supabaseUrl="http://localhost:54321"
           supabaseKey="test-key"
