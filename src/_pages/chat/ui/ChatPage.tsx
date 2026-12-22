@@ -10,7 +10,7 @@ import { AppShell } from '@/widgets/app-shell';
 import { publicEnv } from '@/shared/config/env.public';
 import { Skeleton } from '@/shared/ui/skeleton';
 
-interface Props {
+interface ChatPageProps {
   matchId: string;
 }
 
@@ -24,7 +24,7 @@ function ChatSkeleton() {
   );
 }
 
-async function ChatContent({ matchId }: Props) {
+async function ChatContent({ matchId }: ChatPageProps) {
   const viewer = await requireViewer();
   const matchRow = await getMatchForViewer(matchId, viewer.id);
   if (!matchRow) notFound();
@@ -69,7 +69,7 @@ async function ChatContent({ matchId }: Props) {
   );
 }
 
-export function ChatPage({ matchId }: Props) {
+export function ChatPage({ matchId }: ChatPageProps) {
   return (
     <AppShell>
       <Suspense fallback={<ChatSkeleton />}>

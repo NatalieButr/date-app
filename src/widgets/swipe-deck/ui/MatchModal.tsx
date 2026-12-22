@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/shared/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog';
 
-interface Props {
+interface MatchModalProps {
   matchId: string;
   otherName: string;
   onClose: () => void;
 }
 
-export function MatchModal({ matchId, otherName, onClose }: Props) {
+export function MatchModal({ matchId, otherName, onClose }: MatchModalProps) {
   const router = useRouter();
 
   return (

@@ -3,7 +3,7 @@ import type { ReactNode, SyntheticEvent } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
-interface Props {
+interface AuthCardProps {
   title: string;
   description: string;
   submitLabel: string;
@@ -23,7 +23,7 @@ export function AuthCard({
   serverError,
   onSubmit,
   children,
-}: Props) {
+}: AuthCardProps) {
   return (
     <Card>
       <CardHeader>

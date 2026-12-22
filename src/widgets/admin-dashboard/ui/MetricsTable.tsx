@@ -3,7 +3,7 @@ import type { MetricsByFeature } from '@/entities/ai-call';
 import { fmt, fmtCost, fmtPct } from '../model/format';
 import type { MetricsTotals } from '../model/totals';
 
-interface Props {
+interface MetricsTableProps {
   metrics: MetricsByFeature[];
   totals: MetricsTotals;
 }
@@ -21,7 +21,7 @@ const COLUMNS = [
   'Cache hit',
 ];
 
-export function MetricsTable({ metrics, totals }: Props) {
+export function MetricsTable({ metrics, totals }: MetricsTableProps) {
   return (
     <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-sm" aria-label="AI call metrics">

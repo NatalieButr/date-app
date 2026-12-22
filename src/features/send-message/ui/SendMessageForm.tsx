@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Textarea } from '@/shared/ui/textarea';
 
-interface Props {
+interface SendMessageFormProps {
   matchId: string;
   onOptimistic?: (body: string) => void;
   /** When provided, the input becomes controlled by the parent. */
@@ -18,7 +18,7 @@ export function SendMessageForm({
   onOptimistic,
   value: externalValue,
   onValueChange,
-}: Props) {
+}: SendMessageFormProps) {
   const [internalValue, setInternalValue] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);

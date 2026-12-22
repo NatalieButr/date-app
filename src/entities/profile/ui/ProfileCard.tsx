@@ -1,21 +1,17 @@
 import type { PublicProfile } from '../model/schemas';
 
-interface Props {
+interface ProfileCardProps {
   profile: PublicProfile;
   className?: string;
 }
 
-export function ProfileCard({ profile, className = '' }: Props) {
+export function ProfileCard({ profile, className = '' }: ProfileCardProps) {
   return (
     <div className={`flex flex-col bg-card rounded-2xl overflow-hidden shadow-lg ${className}`}>
       <div className="relative h-72 bg-muted flex items-center justify-center overflow-hidden">
         {profile.avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={profile.avatar_url}
-            alt={profile.name}
-            className="h-full w-full object-cover"
-          />
+          <img src={profile.avatar_url} alt={profile.name} className="h-full w-full object-cover" />
         ) : (
           <span className="text-6xl text-muted-foreground font-bold">{profile.name[0]}</span>
         )}
@@ -28,9 +24,7 @@ export function ProfileCard({ profile, className = '' }: Props) {
       </div>
 
       <div className="flex flex-col gap-3 p-4">
-        {profile.bio && (
-          <p className="text-sm text-muted-foreground line-clamp-3">{profile.bio}</p>
-        )}
+        {profile.bio && <p className="text-sm text-muted-foreground line-clamp-3">{profile.bio}</p>}
         {profile.interests.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {profile.interests.slice(0, 6).map((interest) => (

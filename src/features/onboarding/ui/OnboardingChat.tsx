@@ -7,7 +7,7 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { streamChat } from '../api/onboardingClient';
 import type { ChatMessage, BasicInfo } from '../model/schemas';
 
-interface Props {
+interface OnboardingChatProps {
   messages: ChatMessage[];
   onMessagesChange: (msgs: ChatMessage[]) => void;
   onDone: (finalMessages: ChatMessage[]) => void;
@@ -15,7 +15,13 @@ interface Props {
   disabled?: boolean;
 }
 
-export function OnboardingChat({ messages, onMessagesChange, onDone, basicInfo, disabled }: Props) {
+export function OnboardingChat({
+  messages,
+  onMessagesChange,
+  onDone,
+  basicInfo,
+  disabled,
+}: OnboardingChatProps) {
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);

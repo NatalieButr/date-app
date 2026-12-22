@@ -1,6 +1,6 @@
 import { fmtCost } from '../model/format';
 
-interface Props {
+interface MetricsSummaryCardsProps {
   totalCostUsd: number;
   costPerUserDay: number;
   totalCalls: number;
@@ -15,7 +15,11 @@ function StatCard({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function MetricsSummaryCards({ totalCostUsd, costPerUserDay, totalCalls }: Props) {
+export function MetricsSummaryCards({
+  totalCostUsd,
+  costPerUserDay,
+  totalCalls,
+}: MetricsSummaryCardsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       <StatCard label="Total cost" value={fmtCost(totalCostUsd)} />

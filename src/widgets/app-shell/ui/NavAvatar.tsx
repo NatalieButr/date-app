@@ -5,12 +5,12 @@ import { use } from 'react';
 import type { Viewer } from '@/entities/viewer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 
-interface Props {
+interface NavAvatarProps {
   viewer: Promise<Viewer | null>;
 }
 
 /** Reads the viewer promise started on the server (suspends until it resolves). */
-export function NavAvatar({ viewer }: Props) {
+export function NavAvatar({ viewer }: NavAvatarProps) {
   const current = use(viewer);
 
   const initials = current?.profile.name

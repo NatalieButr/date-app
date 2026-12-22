@@ -2,12 +2,12 @@ import { cn } from '@/shared/lib/utils';
 
 import type { Message } from '../model/schemas';
 
-interface Props {
+interface MessageBubbleProps {
   message: Message;
   isOwn: boolean;
 }
 
-export function MessageBubble({ message, isOwn }: Props) {
+export function MessageBubble({ message, isOwn }: MessageBubbleProps) {
   return (
     <div className={cn('flex', isOwn ? 'justify-end' : 'justify-start')}>
       <div

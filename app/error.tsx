@@ -4,12 +4,12 @@ import { useEffect } from 'react';
 
 import { Button } from '@/shared/ui/button';
 
-interface Props {
+interface GlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-export default function GlobalError({ error, reset }: Props) {
+export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
     console.error(error);
   }, [error]);

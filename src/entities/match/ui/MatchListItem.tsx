@@ -2,13 +2,13 @@ import Link from 'next/link';
 
 import type { Match } from '../model/schemas';
 
-interface Props {
+interface MatchListItemProps {
   match: Match;
   otherName: string;
   otherAvatar: string | null;
 }
 
-export function MatchListItem({ match, otherName, otherAvatar }: Props) {
+export function MatchListItem({ match, otherName, otherAvatar }: MatchListItemProps) {
   return (
     <Link
       href={`/chat/${match.id}`}

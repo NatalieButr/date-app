@@ -1,10 +1,10 @@
 import { ChatPage } from '@/_pages/chat';
 
-interface Props {
+interface ChatPageProps {
   params: Promise<{ matchId: string }>;
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params }: ChatPageProps) {
   const { matchId } = await params;
   return <ChatPage matchId={matchId} />;
 }
