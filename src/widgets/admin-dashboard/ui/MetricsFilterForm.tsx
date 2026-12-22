@@ -2,26 +2,23 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 
 interface MetricsFilterFormProps {
-  from: string;
-  to: string;
+  action: (formData: FormData) => void;
+  /** Uncontrolled inputs: the last submitted range, which the form resets to after each action. */
+  defaultFrom: string;
+  defaultTo: string;
   loading: boolean;
-  onFromChange: (value: string) => void;
-  onToChange: (value: string) => void;
-  onSubmit: () => void;
 }
 
 function DateField({
   id,
   label,
-  value,
+  defaultValue,
   disabled,
-  onChange,
 }: {
   id: string;
   label: string;
-  value: string;
+  defaultValue: string;
   disabled: boolean;
-  onChange: (value: string) => void;
 }) {
   return (
     <div className="flex flex-col gap-1">
@@ -30,9 +27,9 @@ function DateField({
       </label>
       <Input
         id={id}
+        name={id}
         type="date"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        defaultValue={defaultValue}
         disabled={disabled}
         className="w-40"
       />
@@ -41,23 +38,15 @@ function DateField({
 }
 
 export function MetricsFilterForm({
-  from,
-  to,
+  action,
+  defaultFrom,
+  defaultTo,
   loading,
-  onFromChange,
-  onToChange,
-  onSubmit,
 }: MetricsFilterFormProps) {
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSubmit();
-      }}
-      className="flex flex-wrap items-end gap-3"
-    >
-      <DateField id="from" label="From" value={from} disabled={loading} onChange={onFromChange} />
-      <DateField id="to" label="To" value={to} disabled={loading} onChange={onToChange} />
+    <form action={action} className="flex flex-wrap items-end gap-3">
+      <DateField id="from" label="From" defaultValue={defaultFrom} disabled={loading} />
+      <DateField id="to" label="To" defaultValue={defaultTo} disabled={loading} />
       <Button type="submit" disabled={loading} size="sm">
         {loading ? 'Loading…' : 'Apply'}
       </Button>

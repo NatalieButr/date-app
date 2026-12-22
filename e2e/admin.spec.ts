@@ -65,6 +65,38 @@ test.describe('AdminDashboard behaviour (KAN-41)', () => {
     expect(url).toContain('to=2026-12-12');
   });
 
+  test('keeps the chosen dates in the inputs after a successful Apply', async ({ page }) => {
+    await page.route(METRICS_URL, (route) =>
+      route.fulfill({
+        json: {
+          metrics: [],
+          total_cost_usd: 0,
+          cost_per_user_day: 0,
+          from: '2026-12-10T00:00:00.000Z',
+          to: '2026-12-12T00:00:00.000Z',
+        },
+      }),
+    );
+    await page.getByLabel('From', { exact: true }).fill('2026-12-10');
+    await page.getByLabel('To', { exact: true }).fill('2026-12-12');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByText('No AI calls in this period.')).toBeVisible();
+    await expect(page.getByLabel('From', { exact: true })).toHaveValue('2026-12-10');
+    await expect(page.getByLabel('To', { exact: true })).toHaveValue('2026-12-12');
+  });
+
+  test('keeps the chosen dates in the inputs after a failed Apply', async ({ page }) => {
+    await page.route(METRICS_URL, (route) =>
+      route.fulfill({ status: 500, json: { error: { message: 'Boom' } } }),
+    );
+    await page.getByLabel('From', { exact: true }).fill('2026-12-03');
+    await page.getByLabel('To', { exact: true }).fill('2026-12-05');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText('Boom');
+    await expect(page.getByLabel('From', { exact: true })).toHaveValue('2026-12-03');
+    await expect(page.getByLabel('To', { exact: true })).toHaveValue('2026-12-05');
+  });
+
   test('shows the server error message in an alert', async ({ page }) => {
     await page.route(METRICS_URL, (route) =>
       route.fulfill({ status: 500, json: { error: { code: 'internal', message: 'Boom' } } }),
