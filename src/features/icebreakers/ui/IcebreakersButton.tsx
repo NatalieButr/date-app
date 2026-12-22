@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 
-interface Props {
+interface IcebreakersButtonProps {
   matchId: string;
   onSelect: (text: string) => void;
 }
@@ -58,7 +58,7 @@ async function fetchIcebreakers(matchId: string): Promise<string[]> {
   return parseSuggestions(fullText);
 }
 
-export function IcebreakersButton({ matchId, onSelect }: Props) {
+export function IcebreakersButton({ matchId, onSelect }: IcebreakersButtonProps) {
   const [state, setState] = useState<State>('idle');
   const [suggestions, setSuggestions] = useState<string[]>([]);
 

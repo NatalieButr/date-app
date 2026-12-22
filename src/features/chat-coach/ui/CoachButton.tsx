@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 
-interface Props {
+interface CoachButtonProps {
   matchId: string;
 }
 
@@ -49,7 +49,7 @@ async function fetchCoachSuggestions(matchId: string): Promise<string> {
   return fullText;
 }
 
-export function CoachButton({ matchId }: Props) {
+export function CoachButton({ matchId }: CoachButtonProps) {
   const [state, setState] = useState<State>('idle');
   const [suggestion, setSuggestion] = useState('');
 

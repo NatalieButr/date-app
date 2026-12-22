@@ -6,12 +6,12 @@ import { Button } from '@/shared/ui/button';
 
 import type { ProfileSuggestionItem } from '../model/schemas';
 
-interface Props {
+interface SuggestionCardProps {
   item: ProfileSuggestionItem;
   onApply: (item: ProfileSuggestionItem) => Promise<void>;
 }
 
-export function SuggestionCard({ item, onApply }: Props) {
+export function SuggestionCard({ item, onApply }: SuggestionCardProps) {
   const [state, setState] = useState<'idle' | 'applying' | 'applied' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 

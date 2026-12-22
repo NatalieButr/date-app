@@ -1,7 +1,7 @@
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 
-interface Props {
+interface MetricsFilterFormProps {
   from: string;
   to: string;
   loading: boolean;
@@ -47,7 +47,7 @@ export function MetricsFilterForm({
   onFromChange,
   onToChange,
   onSubmit,
-}: Props) {
+}: MetricsFilterFormProps) {
   return (
     <form
       onSubmit={(e) => {

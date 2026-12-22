@@ -6,11 +6,11 @@ import { Button } from '@/shared/ui/button';
 
 import { demoLogin } from '../server/demoLogin';
 
-interface Props {
+interface DemoLoginButtonProps {
   className?: string;
 }
 
-export function DemoLoginButton({ className }: Props) {
+export function DemoLoginButton({ className }: DemoLoginButtonProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 

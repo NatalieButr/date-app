@@ -7,14 +7,14 @@ import { TextField } from '@/shared/ui/text-field';
 
 import { BasicInfoSchema, type BasicInfo } from '../model/schemas';
 
-interface Props {
+interface BasicInfoFormProps {
   onSubmit: (info: BasicInfo) => void;
 }
 
 const GENDER_OPTIONS = ['Male', 'Female', 'Non-binary', 'Other'];
 const LOOKING_FOR_OPTIONS = ['Men', 'Women', 'Everyone'];
 
-export function BasicInfoForm({ onSubmit }: Props) {
+export function BasicInfoForm({ onSubmit }: BasicInfoFormProps) {
   const form = useForm({
     schema: BasicInfoSchema,
     defaultValues: { name: '', age: undefined, gender: '', looking_for: [], city: '' },

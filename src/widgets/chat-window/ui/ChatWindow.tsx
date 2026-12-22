@@ -9,7 +9,7 @@ import { IcebreakersButton } from '@/features/icebreakers';
 import { SendMessageForm } from '@/features/send-message';
 import { Skeleton } from '@/shared/ui/skeleton';
 
-interface Props {
+interface ChatWindowProps {
   matchId: string;
   viewerId: string;
   initialMessages: Message[];
@@ -23,7 +23,7 @@ export function ChatWindow({
   initialMessages,
   supabaseUrl,
   supabaseKey,
-}: Props) {
+}: ChatWindowProps) {
   const [messages, setMessages] = useState<Message[]>(() =>
     [...initialMessages].sort(
       (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),

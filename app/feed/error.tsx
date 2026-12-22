@@ -4,12 +4,12 @@ import { useEffect } from 'react';
 
 import { Button } from '@/shared/ui/button';
 
-interface Props {
+interface FeedErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-export default function FeedError({ error, reset }: Props) {
+export default function FeedError({ error, reset }: FeedErrorProps) {
   useEffect(() => {
     console.error(error);
   }, [error]);

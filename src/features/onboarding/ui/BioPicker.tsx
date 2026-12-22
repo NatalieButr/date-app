@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button';
 import { Textarea } from '@/shared/ui/textarea';
 import type { BioOptions } from '../model/schemas';
 
-interface Props {
+interface BioPickerProps {
   options: BioOptions;
   chosenBio: string;
   onChoose: (bio: string) => void;
@@ -13,7 +13,7 @@ interface Props {
   disabled?: boolean;
 }
 
-export function BioPicker({ options, chosenBio, onChoose, onConfirm, disabled }: Props) {
+export function BioPicker({ options, chosenBio, onChoose, onConfirm, disabled }: BioPickerProps) {
   const [edited, setEdited] = useState(chosenBio);
 
   function selectOption(text: string) {
