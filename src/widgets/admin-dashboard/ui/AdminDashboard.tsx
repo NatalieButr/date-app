@@ -26,7 +26,7 @@ export function AdminDashboard({ initial }: AdminDashboardProps) {
         loading={loading}
         onFromChange={filter.setFrom}
         onToChange={filter.setTo}
-        onSubmit={() => void filter.apply()}
+        onSubmit={filter.apply}
       />
 
       {error ? (
