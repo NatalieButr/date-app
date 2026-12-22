@@ -1,3 +1,6 @@
 # shared/lib/sse
 
-Consuming Server-Sent Events from our `step | final | error` endpoints (`useSseStream`, `splitSseBuffer`). The server-side counterpart (KAN-44) belongs in `shared/lib/sse` too.
+Our `step | final | error` Server-Sent Events protocol, both ends:
+
+- client: `useSseStream`, `splitSseBuffer` — consume an endpoint and expose steps/final/error;
+- server: `createSseStream`, `SSE_HEADERS` — frame events (`data: <json>\n\n`), turn an uncaught error into one `error` event and always close the stream.
