@@ -7,11 +7,11 @@ import { DraggableCard } from './DraggableCard';
 import { MatchModal } from './MatchModal';
 import { SwipeActions } from './SwipeActions';
 
-interface Props {
+interface SwipeDeckProps {
   initialProfiles: PublicProfile[];
 }
 
-export function SwipeDeck({ initialProfiles }: Props) {
+export function SwipeDeck({ initialProfiles }: SwipeDeckProps) {
   const { profiles, loading, match, swipe, closeMatch } = useSwipeDeck(initialProfiles);
 
   if (profiles.length === 0) {

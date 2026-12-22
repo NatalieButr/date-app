@@ -2,12 +2,12 @@ import { Button } from '@/shared/ui/button';
 
 import type { SwipeDirection } from '../model/useSwipeDeck';
 
-interface Props {
+interface SwipeActionsProps {
   disabled: boolean;
   onSwipe: (direction: SwipeDirection) => void;
 }
 
-export function SwipeActions({ disabled, onSwipe }: Props) {
+export function SwipeActions({ disabled, onSwipe }: SwipeActionsProps) {
   return (
     <div className="flex gap-8">
       <Button

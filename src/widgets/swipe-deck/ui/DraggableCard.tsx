@@ -9,13 +9,13 @@ import type { SwipeDirection } from '../model/useSwipeDeck';
 
 const SWIPE_THRESHOLD = 100;
 
-interface Props {
+interface DraggableCardProps {
   profile: PublicProfile;
   onSwipe: (direction: SwipeDirection) => void;
   isTop: boolean;
 }
 
-export function DraggableCard({ profile, onSwipe, isTop }: Props) {
+export function DraggableCard({ profile, onSwipe, isTop }: DraggableCardProps) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-20, 20]);
   const likeOpacity = useTransform(x, [20, 100], [0, 1]);
