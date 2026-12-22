@@ -2,12 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Suspense } from 'react';
 
 import { signOut } from '@/features/auth-by-email/server';
-import { useViewer } from '@/entities/viewer';
-import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
+import type { Viewer } from '@/entities/viewer';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
+import { Skeleton } from '@/shared/ui/skeleton';
+
+import { NavAvatar } from './NavAvatar';
 
 const NAV_LINKS = [
   { href: '/feed', label: 'Feed' },
@@ -15,13 +18,12 @@ const NAV_LINKS = [
   { href: '/wingman', label: 'Wingman' },
 ];
 
-export function NavBar() {
-  const pathname = usePathname();
-  const { viewer } = useViewer();
+interface NavBarProps {
+  viewer: Promise<Viewer | null>;
+}
 
-  const initials = viewer?.profile?.name
-    ? viewer.profile.name.slice(0, 2).toUpperCase()
-    : (viewer?.email?.slice(0, 2).toUpperCase() ?? '?');
+export function NavBar({ viewer }: NavBarProps) {
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur">
@@ -44,7 +46,7 @@ export function NavBar() {
             >
               {label}
               {/* TODO(T-06): matches badge */}
-              {href === '/matches' && (
+              {href === '/matches' ? (
                 <Badge
                   variant="secondary"
                   className="ml-1.5 h-4 min-w-4 px-1 text-[10px]"
@@ -52,19 +54,23 @@ export function NavBar() {
                 >
                   0
                 </Badge>
-              )}
+              ) : null}
             </Link>
           ))}
         </div>
 
         <div className="flex items-center gap-2">
-          <Avatar className="h-8 w-8">
-            <AvatarImage
-              src={viewer?.profile?.avatar_url ?? undefined}
-              alt={viewer?.profile?.name}
-            />
-            <AvatarFallback className="text-xs">{initials}</AvatarFallback>
-          </Avatar>
+          <Suspense
+            fallback={
+              <Skeleton
+                role="status"
+                aria-label="Loading account"
+                className="h-8 w-8 rounded-full"
+              />
+            }
+          >
+            <NavAvatar viewer={viewer} />
+          </Suspense>
           <form action={signOut}>
             <Button variant="ghost" size="sm" type="submit" className="text-muted-foreground">
               Sign out

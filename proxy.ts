@@ -18,6 +18,7 @@ const PUBLIC_PATHS = [
         '/match-modal-test',
         '/admin-landmark-test',
         '/admin-dashboard-test',
+        '/app-shell-test',
         '/swipe-deck-test',
         '/chat-log-test',
         '/textarea-labels-test',
