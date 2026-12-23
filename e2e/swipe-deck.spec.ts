@@ -22,6 +22,22 @@ test.describe('SwipeDeck behaviour (KAN-43)', () => {
     await expect(page.getByRole('button', { name: 'Dislike', exact: true })).toBeEnabled();
   });
 
+  test('the top card is stacked above the card behind it (KAN-55)', async ({ page }) => {
+    // Highest z-index among a heading's ancestors = the stacking level of the card it belongs to.
+    const level = (name: string) =>
+      page.getByText(name).evaluate((el) => {
+        let max = 0;
+        for (let node: Element | null = el; node; node = node.parentElement) {
+          const z = Number(getComputedStyle(node).zIndex);
+          if (!Number.isNaN(z)) max = Math.max(max, z);
+        }
+        return max;
+      });
+
+    // Without it the back card is painted over the top one and its text ghosts through.
+    expect(await level('Alice, 28')).toBeGreaterThan(await level('Bella, 30'));
+  });
+
   test('Like removes the top card and posts targetId + direction', async ({ page }) => {
     const bodies = await mockSwipe(page, { json: { matched: false } });
     await page.getByRole('button', { name: 'Like', exact: true }).click();

@@ -78,7 +78,7 @@ export function OnboardingPage() {
               <div
                 key={s}
                 className={`h-1.5 flex-1 rounded-full transition-colors ${
-                  state.step >= s ? 'bg-primary' : 'bg-muted'
+                  state.step >= s ? 'bg-primary shadow-[0_0_8px] shadow-primary/70' : 'bg-muted'
                 }`}
               />
             ))}

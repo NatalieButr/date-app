@@ -13,6 +13,18 @@ test.describe('Redirects (unauthenticated)', () => {
 });
 
 test.describe('Auth pages', () => {
+  test('login page shows the brand and has no horizontal overflow (card glow)', async ({ page }) => {
+    await page.goto('/login');
+    await expect(page.getByRole('heading', { level: 1, name: 'Spark' })).toBeVisible();
+    await expect(page.getByText('AI dating powered by Claude')).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Sign in' })).toHaveAttribute('aria-selected', 'true');
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('sign-in tab shows Forgot password link', async ({ page }) => {
     await page.goto('/login');
     await expect(page.getByRole('link', { name: 'Forgot password?' })).toBeVisible();

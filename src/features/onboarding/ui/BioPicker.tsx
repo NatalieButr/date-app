@@ -36,14 +36,15 @@ export function BioPicker({ options, chosenBio, onChoose, onConfirm, disabled }:
             key={opt.tone}
             type="button"
             onClick={() => selectOption(opt.text)}
+            aria-pressed={edited === opt.text}
             disabled={disabled}
             className={`rounded-xl border p-4 text-left text-sm transition-colors ${
               edited === opt.text
-                ? 'border-primary bg-primary/5'
-                : 'border-border hover:border-primary/50'
+                ? 'border-primary bg-primary/15 shadow-[0_0_24px_-10px] shadow-primary'
+                : 'border-border hover:border-primary/60'
             }`}
           >
-            <span className="mb-1 block text-xs font-medium text-muted-foreground capitalize">
+            <span className="mb-1 block text-xs font-medium text-gold capitalize">
               {opt.tone}
             </span>
             {opt.text}

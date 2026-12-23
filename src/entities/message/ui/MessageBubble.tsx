@@ -15,7 +15,7 @@ export function MessageBubble({ message, isOwn }: MessageBubbleProps) {
           'max-w-[75%] rounded-2xl px-4 py-2 text-sm',
           isOwn
             ? 'bg-primary text-primary-foreground rounded-br-sm'
-            : 'bg-muted text-foreground rounded-bl-sm',
+            : 'border border-border bg-muted text-foreground rounded-bl-sm',
           message.moderation === 'warn' && 'opacity-70',
         )}
       >

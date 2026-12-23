@@ -31,7 +31,7 @@ export function DraggableCard({ profile, onSwipe, isTop }: DraggableCardProps) {
 
   if (!isTop) {
     return (
-      <div className="absolute inset-0 scale-95 opacity-80 pointer-events-none">
+      <div className="pointer-events-none absolute inset-0 z-0 scale-95 opacity-80">
         <ProfileCard profile={profile} className="h-full" />
       </div>
     );
@@ -39,7 +39,7 @@ export function DraggableCard({ profile, onSwipe, isTop }: DraggableCardProps) {
 
   return (
     <motion.div
-      className="absolute inset-0 cursor-grab active:cursor-grabbing"
+      className="absolute inset-0 z-10 cursor-grab active:cursor-grabbing"
       style={{ x, rotate }}
       drag="x"
       dragConstraints={{ left: 0, right: 0 }}
@@ -47,13 +47,13 @@ export function DraggableCard({ profile, onSwipe, isTop }: DraggableCardProps) {
       whileTap={{ scale: 1.02 }}
     >
       <motion.div
-        className="absolute top-6 left-6 z-10 rounded-lg bg-green-500 px-3 py-1 text-white font-bold text-lg rotate-[-15deg]"
+        className="absolute top-6 left-6 z-10 rounded-lg border-2 border-gold bg-background/70 px-3 py-1 text-lg font-bold tracking-widest text-gold rotate-[-15deg]"
         style={{ opacity: likeOpacity }}
       >
         LIKE
       </motion.div>
       <motion.div
-        className="absolute top-6 right-6 z-10 rounded-lg bg-red-500 px-3 py-1 text-white font-bold text-lg rotate-[15deg]"
+        className="absolute top-6 right-6 z-10 rounded-lg border-2 border-destructive bg-background/70 px-3 py-1 text-lg font-bold tracking-widest text-destructive rotate-[15deg]"
         style={{ opacity: dislikeOpacity }}
       >
         NOPE

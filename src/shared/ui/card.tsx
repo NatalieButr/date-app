@@ -1,12 +1,13 @@
 import * as React from "react"
 import { cn } from "cn"
 
+// Violet border + glow are part of the mystic theme; today only the auth cards use Card.
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+        "flex flex-col gap-6 rounded-xl border border-primary/25 bg-card py-6 text-card-foreground shadow-[0_0_60px_-20px] shadow-primary/50",
         className
       )}
       {...props}
