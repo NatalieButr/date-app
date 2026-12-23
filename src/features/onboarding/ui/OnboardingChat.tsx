@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+
 import { Button } from '@/shared/ui/button';
-import { Textarea } from '@/shared/ui/textarea';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { streamChat } from '../api/onboardingClient';
-import type { ChatMessage, BasicInfo } from '../model/schemas';
+import { Textarea } from '@/shared/ui/textarea';
+
+import { useOnboardingChat } from '../model/useOnboardingChat';
+import type { BasicInfo, ChatMessage } from '../model/schemas';
+import { ChatBubble } from './ChatBubble';
 
 interface OnboardingChatProps {
   messages: ChatMessage[];
@@ -22,53 +25,17 @@ export function OnboardingChat({
   basicInfo,
   disabled,
 }: OnboardingChatProps) {
-  const [input, setInput] = useState('');
-  const [streaming, setStreaming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { input, setInput, streaming, error, sendMessage, handleKeyDown } = useOnboardingChat({
+    messages,
+    onMessagesChange,
+    basicInfo,
+    disabled,
+  });
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, streaming]);
-
-  async function sendMessage() {
-    const text = input.trim();
-    if (!text || streaming || disabled) return;
-
-    setInput('');
-    setError(null);
-
-    const userMsg: ChatMessage = { role: 'user', content: text };
-    const updatedMsgs = [...messages, userMsg];
-    onMessagesChange(updatedMsgs);
-
-    setStreaming(true);
-    let assistantText = '';
-
-    try {
-      await streamChat(
-        updatedMsgs,
-        (token) => {
-          assistantText += token;
-          onMessagesChange([...updatedMsgs, { role: 'assistant', content: assistantText }]);
-        },
-        undefined,
-        basicInfo,
-      );
-      onMessagesChange([...updatedMsgs, { role: 'assistant', content: assistantText }]);
-    } catch {
-      setError('Something went wrong. Please try again.');
-    } finally {
-      setStreaming(false);
-    }
-  }
-
-  function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      void sendMessage();
-    }
-  }
 
   const userMsgCount = messages.filter((m) => m.role === 'user').length;
   const canFinish = userMsgCount >= 6 && !streaming;
@@ -82,33 +49,23 @@ export function OnboardingChat({
         aria-busy={streaming}
         className="flex flex-col gap-3 max-h-96 overflow-y-auto pr-1"
       >
-        {messages.length === 0 && (
+        {messages.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-8">
             Starting your onboarding chat...
           </p>
-        )}
+        ) : null}
         {messages.map((msg, i) => (
-          <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div
-              className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
-                msg.role === 'user'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-foreground'
-              }`}
-            >
-              {msg.content}
-            </div>
-          </div>
+          <ChatBubble key={i} message={msg} />
         ))}
-        {streaming && messages[messages.length - 1]?.role === 'user' && (
+        {streaming && messages[messages.length - 1]?.role === 'user' ? (
           <div className="flex justify-start">
             <Skeleton className="h-9 w-32 rounded-2xl" />
           </div>
-        )}
+        ) : null}
         <div ref={bottomRef} />
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       <Textarea
         value={input}
@@ -128,11 +85,11 @@ export function OnboardingChat({
         >
           {streaming ? 'Sending…' : 'Send'}
         </Button>
-        {canFinish && (
+        {canFinish ? (
           <Button variant="outline" onClick={() => onDone(messages)}>
             Done — extract my profile
           </Button>
-        )}
+        ) : null}
       </div>
     </div>
   );
