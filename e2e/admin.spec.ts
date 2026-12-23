@@ -65,6 +65,38 @@ test.describe('AdminDashboard behaviour (KAN-41)', () => {
     expect(url).toContain('to=2026-12-12');
   });
 
+  test('keeps the chosen dates in the inputs after a successful Apply', async ({ page }) => {
+    await page.route(METRICS_URL, (route) =>
+      route.fulfill({
+        json: {
+          metrics: [],
+          total_cost_usd: 0,
+          cost_per_user_day: 0,
+          from: '2026-12-10T00:00:00.000Z',
+          to: '2026-12-12T00:00:00.000Z',
+        },
+      }),
+    );
+    await page.getByLabel('From', { exact: true }).fill('2026-12-10');
+    await page.getByLabel('To', { exact: true }).fill('2026-12-12');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByText('No AI calls in this period.')).toBeVisible();
+    await expect(page.getByLabel('From', { exact: true })).toHaveValue('2026-12-10');
+    await expect(page.getByLabel('To', { exact: true })).toHaveValue('2026-12-12');
+  });
+
+  test('keeps the chosen dates in the inputs after a failed Apply', async ({ page }) => {
+    await page.route(METRICS_URL, (route) =>
+      route.fulfill({ status: 500, json: { error: { message: 'Boom' } } }),
+    );
+    await page.getByLabel('From', { exact: true }).fill('2026-12-03');
+    await page.getByLabel('To', { exact: true }).fill('2026-12-05');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText('Boom');
+    await expect(page.getByLabel('From', { exact: true })).toHaveValue('2026-12-03');
+    await expect(page.getByLabel('To', { exact: true })).toHaveValue('2026-12-05');
+  });
+
   test('shows the server error message in an alert', async ({ page }) => {
     await page.route(METRICS_URL, (route) =>
       route.fulfill({ status: 500, json: { error: { code: 'internal', message: 'Boom' } } }),
@@ -72,6 +104,26 @@ test.describe('AdminDashboard behaviour (KAN-41)', () => {
     await page.getByRole('button', { name: 'Apply' }).click();
     await expect(page.getByRole('main').getByRole('alert')).toHaveText('Boom');
     await expect(page.getByRole('table', { name: 'AI call metrics' })).toBeVisible();
+  });
+
+  test('hides the previous error while a new request is loading', async ({ page }) => {
+    let calls = 0;
+    await page.route(METRICS_URL, async (route) => {
+      calls += 1;
+      if (calls === 1) {
+        await route.fulfill({ status: 500, json: { error: { message: 'Boom' } } });
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 600));
+      await route.fulfill({ status: 500, json: { error: { message: 'Second' } } });
+    });
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText('Boom');
+
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await expect(page.getByRole('button', { name: 'Loading…' })).toBeDisabled();
+    await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText('Second');
   });
 
   test('disables the form and hides results while loading', async ({ page }) => {

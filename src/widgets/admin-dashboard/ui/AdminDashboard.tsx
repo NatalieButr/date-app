@@ -21,15 +21,13 @@ export function AdminDashboard({ initial }: AdminDashboardProps) {
   return (
     <div className="space-y-6">
       <MetricsFilterForm
-        from={filter.from}
-        to={filter.to}
+        action={filter.action}
+        defaultFrom={filter.from}
+        defaultTo={filter.to}
         loading={loading}
-        onFromChange={filter.setFrom}
-        onToChange={filter.setTo}
-        onSubmit={filter.apply}
       />
 
-      {error ? (
+      {error && !loading ? (
         <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
           {error}
         </p>
