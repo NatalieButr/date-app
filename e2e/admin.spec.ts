@@ -137,3 +137,23 @@ test.describe('AdminDashboard behaviour (KAN-41)', () => {
     await expect(page.getByRole('main').getByRole('alert')).toHaveText('late');
   });
 });
+
+test.describe('Admin number formatting (KAN-54)', () => {
+  // A browser locale that groups thousands differently from the server (ru uses a non-breaking space).
+  test.use({ locale: 'ru-RU' });
+
+  test('numbers use a fixed locale, so hydration does not mismatch', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/admin-dashboard-test');
+    await expect(page.getByRole('table', { name: 'AI call metrics' })).toBeVisible();
+    // Total row: 1,000 + 400 calls.
+    await expect(page.getByRole('cell', { name: '1,400', exact: true })).toBeVisible();
+
+    expect(errors.filter((e) => /hydrat/i.test(e))).toEqual([]);
+  });
+});

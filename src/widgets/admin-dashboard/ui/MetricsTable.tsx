@@ -1,6 +1,6 @@
 import type { MetricsByFeature } from '@/entities/ai-call';
 
-import { fmt, fmtCost, fmtPct } from '../model/format';
+import { fmt, fmtCost, fmtInt, fmtPct } from '../model/format';
 import type { MetricsTotals } from '../model/totals';
 
 interface MetricsTableProps {
@@ -41,10 +41,10 @@ export function MetricsTable({ metrics, totals }: MetricsTableProps) {
           {metrics.map((m) => (
             <tr key={m.feature} className="hover:bg-muted/30">
               <td className="px-3 py-2 font-mono text-xs">{m.feature}</td>
-              <td className="px-3 py-2 text-right">{m.calls.toLocaleString()}</td>
-              <td className="px-3 py-2 text-right">{m.input_tokens.toLocaleString()}</td>
-              <td className="px-3 py-2 text-right">{m.output_tokens.toLocaleString()}</td>
-              <td className="px-3 py-2 text-right">{m.cache_read_tokens.toLocaleString()}</td>
+              <td className="px-3 py-2 text-right">{fmtInt(m.calls)}</td>
+              <td className="px-3 py-2 text-right">{fmtInt(m.input_tokens)}</td>
+              <td className="px-3 py-2 text-right">{fmtInt(m.output_tokens)}</td>
+              <td className="px-3 py-2 text-right">{fmtInt(m.cache_read_tokens)}</td>
               <td className="px-3 py-2 text-right font-medium">{fmtCost(m.cost_usd)}</td>
               <td className="px-3 py-2 text-right">{fmt(m.latency_p50_ms, 0)}</td>
               <td className="px-3 py-2 text-right">{fmt(m.latency_p95_ms, 0)}</td>
@@ -56,10 +56,10 @@ export function MetricsTable({ metrics, totals }: MetricsTableProps) {
         <tfoot className="border-t bg-muted/50 font-medium">
           <tr>
             <td className="px-3 py-2">Total</td>
-            <td className="px-3 py-2 text-right">{totals.calls.toLocaleString()}</td>
-            <td className="px-3 py-2 text-right">{totals.input_tokens.toLocaleString()}</td>
-            <td className="px-3 py-2 text-right">{totals.output_tokens.toLocaleString()}</td>
-            <td className="px-3 py-2 text-right">{totals.cache_read_tokens.toLocaleString()}</td>
+            <td className="px-3 py-2 text-right">{fmtInt(totals.calls)}</td>
+            <td className="px-3 py-2 text-right">{fmtInt(totals.input_tokens)}</td>
+            <td className="px-3 py-2 text-right">{fmtInt(totals.output_tokens)}</td>
+            <td className="px-3 py-2 text-right">{fmtInt(totals.cache_read_tokens)}</td>
             <td className="px-3 py-2 text-right">{fmtCost(totals.cost_usd)}</td>
             <td colSpan={4} />
           </tr>

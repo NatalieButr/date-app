@@ -1,4 +1,4 @@
-import { fmtCost } from '../model/format';
+import { fmtCost, fmtInt } from '../model/format';
 
 interface MetricsSummaryCardsProps {
   totalCostUsd: number;
@@ -24,7 +24,7 @@ export function MetricsSummaryCards({
     <div className="grid gap-4 sm:grid-cols-3">
       <StatCard label="Total cost" value={fmtCost(totalCostUsd)} />
       <StatCard label="Cost / user / day" value={fmtCost(costPerUserDay)} />
-      <StatCard label="Total calls" value={totalCalls.toLocaleString()} />
+      <StatCard label="Total calls" value={fmtInt(totalCalls)} />
     </div>
   );
 }
