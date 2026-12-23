@@ -13,7 +13,7 @@ export function SwipeActions({ disabled, onSwipe }: SwipeActionsProps) {
       <Button
         variant="outline"
         size="icon"
-        className="h-14 w-14 rounded-full text-2xl border-2 border-red-300 hover:bg-red-50 hover:border-red-400"
+        className="h-14 w-14 rounded-full border-2 border-destructive/70 text-2xl text-destructive shadow-[0_0_20px_-6px] shadow-destructive/60 hover:border-destructive hover:bg-destructive/15"
         onClick={() => onSwipe('dislike')}
         disabled={disabled}
         aria-label="Dislike"
@@ -23,7 +23,7 @@ export function SwipeActions({ disabled, onSwipe }: SwipeActionsProps) {
       <Button
         variant="outline"
         size="icon"
-        className="h-14 w-14 rounded-full text-2xl border-2 border-green-300 hover:bg-green-50 hover:border-green-400"
+        className="h-14 w-14 rounded-full border-2 border-gold/70 text-2xl text-gold shadow-[0_0_20px_-6px] shadow-gold/60 hover:border-gold hover:bg-gold/15"
         onClick={() => onSwipe('like')}
         disabled={disabled}
         aria-label="Like"

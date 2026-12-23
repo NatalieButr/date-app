@@ -28,7 +28,7 @@ export function NavBar({ viewer }: NavBarProps) {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur">
       <nav className="mx-auto flex h-14 max-w-screen-md items-center gap-4 px-4">
-        <Link href="/feed" className="mr-2 font-bold tracking-tight">
+        <Link href="/feed" className="mr-2 font-display text-lg font-bold tracking-wide text-gold">
           Spark
         </Link>
 

@@ -22,14 +22,14 @@ export function MatchModal({ matchId, otherName, onClose }: MatchModalProps) {
       }}
     >
       <DialogContent
-        className="flex flex-col items-center gap-6 text-center max-w-xs p-8"
+        className="flex max-w-xs flex-col items-center gap-6 p-8 text-center shadow-[0_0_60px_-15px] shadow-primary/70"
         showCloseButton={false}
       >
         <div className="text-5xl" aria-hidden>
-          🎉
+          🔮
         </div>
         <div className="flex flex-col gap-1">
-          <DialogTitle className="text-2xl font-bold">It&apos;s a Match!</DialogTitle>
+          <DialogTitle className="text-2xl font-bold text-gold">It&apos;s a Match!</DialogTitle>
           <DialogDescription>You and {otherName} liked each other.</DialogDescription>
         </div>
         <div className="flex flex-col gap-2 w-full">
