@@ -8,9 +8,6 @@ import { AdminDashboard, AdminDashboardSkeleton } from '@/widgets/admin-dashboar
 import { AppShell } from '@/widgets/app-shell';
 
 async function AdminContent() {
-  const viewer = await requireViewer();
-  if (!isAdmin(viewer.email)) notFound();
-
   const summary = await getAdminMetrics();
   return <AdminDashboard initial={summary} />;
 }
@@ -18,7 +15,12 @@ async function AdminContent() {
 /** The page is behind login and 404s for non-admins; keep it out of search results anyway. */
 export const adminMetadata: Metadata = { robots: { index: false, follow: false } };
 
-export function AdminPage() {
+export async function AdminPage() {
+  // Check access before anything is streamed: inside Suspense the shell (and heading) would already
+  // be sent with a 200. requireViewer is cache()d, so AppShell reuses this lookup.
+  const viewer = await requireViewer();
+  if (!isAdmin(viewer.email)) notFound();
+
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl px-4 py-8">
