@@ -12,12 +12,7 @@ import { badRequest, forbidden, rateLimited, unauthorized } from '@/shared/lib/h
 import { IcebreakersBodySchema } from '../model/schemas';
 import { buildIcebreakerSystem } from './buildSystem';
 import { getIcebreakerUserPrompt, ICEBREAKER_PROMPT_VERSION } from './prompts';
-
-const SSE_HEADERS = {
-  'Content-Type': 'text/event-stream',
-  'Cache-Control': 'no-cache',
-  Connection: 'keep-alive',
-};
+import { SSE_HEADERS } from '@/shared/lib/sse/createSseStream';
 
 export async function icebreakersPOST(req: NextRequest, matchId: string): Promise<Response> {
   const body = IcebreakersBodySchema.safeParse(await req.json().catch(() => ({})));
