@@ -14,12 +14,7 @@ import { trimToTokenBudget } from '@/shared/lib/tokenBudget';
 import { CoachBodySchema } from '../model/schemas';
 import { buildCoachSystem } from './buildSystem';
 import { buildCoachUserMessage, COACH_PROMPT_VERSION } from './prompts';
-
-const SSE_HEADERS = {
-  'Content-Type': 'text/event-stream',
-  'Cache-Control': 'no-cache',
-  Connection: 'keep-alive',
-};
+import { SSE_HEADERS } from '@/shared/lib/sse/createSseStream';
 
 /** ~2 000 tokens of conversation history passed to the coach (rest trimmed). */
 const HISTORY_TOKEN_BUDGET = 2_000;
