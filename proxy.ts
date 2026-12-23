@@ -23,6 +23,7 @@ const PUBLIC_PATHS = [
         '/chat-log-test',
         '/textarea-labels-test',
         '/onboarding-progress-test',
+        '/onboarding-steps-test',
         '/a11y-bundle-test',
       ]
     : []),

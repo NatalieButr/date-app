@@ -57,9 +57,10 @@ export function BasicInfoForm({ onSubmit }: BasicInfoFormProps) {
               key={g}
               type="button"
               onClick={() => form.setValue('gender', g)}
+              aria-pressed={form.values.gender === g}
               className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
                 form.values.gender === g
-                  ? 'border-primary bg-primary text-primary-foreground'
+                  ? 'border-primary bg-primary text-primary-foreground shadow-[0_0_14px_-4px] shadow-primary'
                   : 'border-border bg-background hover:border-primary/50'
               }`}
             >
@@ -75,6 +76,7 @@ export function BasicInfoForm({ onSubmit }: BasicInfoFormProps) {
             <button
               key={opt}
               type="button"
+              aria-pressed={lookingFor.includes(opt)}
               onClick={() => {
                 const next = lookingFor.includes(opt)
                   ? lookingFor.filter((v) => v !== opt)
@@ -83,7 +85,7 @@ export function BasicInfoForm({ onSubmit }: BasicInfoFormProps) {
               }}
               className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
                 lookingFor.includes(opt)
-                  ? 'border-primary bg-primary text-primary-foreground'
+                  ? 'border-primary bg-primary text-primary-foreground shadow-[0_0_14px_-4px] shadow-primary'
                   : 'border-border bg-background hover:border-primary/50'
               }`}
             >
