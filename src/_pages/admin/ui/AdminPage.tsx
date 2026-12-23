@@ -1,24 +1,11 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { getAdminMetrics } from '@/entities/ai-call/server';
 import { isAdmin, requireViewer } from '@/entities/viewer/server';
+import { AdminDashboard, AdminDashboardSkeleton } from '@/widgets/admin-dashboard';
 import { AppShell } from '@/widgets/app-shell';
-import { AdminDashboard } from '@/widgets/admin-dashboard';
-import { Skeleton } from '@/shared/ui/skeleton';
-
-function AdminSkeleton() {
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-24 rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="h-64 rounded-xl" />
-    </div>
-  );
-}
 
 async function AdminContent() {
   const viewer = await requireViewer();
@@ -27,6 +14,9 @@ async function AdminContent() {
   const summary = await getAdminMetrics();
   return <AdminDashboard initial={summary} />;
 }
+
+/** The page is behind login and 404s for non-admins; keep it out of search results anyway. */
+export const adminMetadata: Metadata = { robots: { index: false, follow: false } };
 
 export function AdminPage() {
   return (
@@ -38,7 +28,7 @@ export function AdminPage() {
             Calls, tokens, cost and latency by feature.
           </p>
         </div>
-        <Suspense fallback={<AdminSkeleton />}>
+        <Suspense fallback={<AdminDashboardSkeleton />}>
           <AdminContent />
         </Suspense>
       </div>
