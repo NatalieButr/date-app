@@ -9,11 +9,16 @@ export function LoginPage() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4">
       <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight">Spark</h1>
-        <p className="text-muted-foreground mt-1 text-sm">AI dating powered by Claude</p>
+        <h1 className="text-4xl font-bold tracking-wide text-gold">Spark</h1>
+        <p className="text-muted-foreground mt-2 text-sm">
+          <span aria-hidden className="text-gold">
+            ✦{' '}
+          </span>
+          AI dating powered by Claude
+        </p>
       </div>
       <AuthForm />
-      {demoEnabled && (
+      {demoEnabled ? (
         <div className="flex w-full max-w-sm flex-col items-center gap-3">
           <div className="flex w-full items-center gap-3">
             <div className="h-px flex-1 bg-border" />
@@ -22,7 +27,7 @@ export function LoginPage() {
           </div>
           <DemoLoginButton className="w-full" />
         </div>
-      )}
+      ) : null}
     </main>
   );
 }
