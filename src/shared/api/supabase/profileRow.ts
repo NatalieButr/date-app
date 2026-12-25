@@ -30,6 +30,7 @@ export type ProfileRow = z.infer<typeof ProfileRowSchema>;
 // (after `npm run db:types`), `npm run typecheck` fails until the schema above is updated.
 type DbProfileRow = Omit<Database['public']['Tables']['profiles']['Row'], 'embedding'>;
 type AssertTrue<T extends true> = T;
+// Exported only so the compiler evaluates it; nothing imports it.
 export type ProfileRowMatchesDb = AssertTrue<
   [ProfileRow] extends [DbProfileRow] ? ([DbProfileRow] extends [ProfileRow] ? true : false) : false
 >;
