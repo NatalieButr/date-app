@@ -58,7 +58,7 @@ describe('PublicProfileSchema', () => {
   });
 
   it('strips private fields so they never reach other users', () => {
-    const parsed = PublicProfileSchema.parse({ ...profileRow });
+    const parsed = PublicProfileSchema.parse(profileRow);
     expect(parsed).not.toHaveProperty('looking_for');
     expect(parsed).not.toHaveProperty('red_flags');
     expect(parsed).not.toHaveProperty('is_seed');
@@ -77,10 +77,10 @@ describe('ProfileRowSchema', () => {
   });
 
   it('accepts null for the nullable columns only', () => {
-    expect(ProfileRowSchema.safeParse({ ...profileRow, bio: null, seeking: null }).success).toBe(
-      true,
-    );
-    expect(ProfileRowSchema.safeParse({ ...profileRow, name: null }).success).toBe(false);
+    const filled = { ...profileRow, bio: 'Hi', seeking: 'Someone kind' };
+    expect(ProfileRowSchema.safeParse(filled).success).toBe(true);
+    expect(ProfileRowSchema.safeParse({ ...filled, bio: null, seeking: null }).success).toBe(true);
+    expect(ProfileRowSchema.safeParse({ ...filled, name: null }).success).toBe(false);
   });
 });
 
