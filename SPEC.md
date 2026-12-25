@@ -653,7 +653,7 @@ SITE_URL=                      # полный origin для email-ссылок (
 ADMIN_EMAILS=
 DEMO_USER_EMAIL=
 DEMO_USER_PASSWORD=
-USE_TEST_ROUTES=               # set to any non-empty value to enable /match-modal-test (e2e only)
+USE_TEST_ROUTES=               # set to 1 to enable the test-only *-test pages used by e2e (404 otherwise); the list is in .env.example, playwright.config.ts sets it for e2e runs
 ```
 
 `.env.example` поддерживается в актуальном состоянии; новые переменные добавляются в `shared/config/env.ts` и сюда.
