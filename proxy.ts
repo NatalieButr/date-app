@@ -80,9 +80,8 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  // TODO(spec): entities/viewer/server uses next/headers and cannot be called from
-  // middleware. The onboarded_at check is inlined here until a middleware-compatible
-  // helper (accepting NextRequest directly) is added to entities/viewer/server.
+  // The onboarded_at check is inlined on purpose: entities/viewer/server uses next/headers
+  // and cannot be called from the proxy (SPEC §17).
   const { data: profile } = await supabase
     .from('profiles')
     .select('onboarded_at')

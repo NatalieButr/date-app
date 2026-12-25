@@ -2,8 +2,8 @@ import 'server-only';
 
 import { RateLimitError } from './errors';
 
-// TODO(spec): this is in-memory and per-instance. For multi-instance Vercel deploys,
-// replace with a distributed store (e.g. Redis via Upstash).
+// TODO(spec): this is in-memory and per-instance. Decision: move to a shared Supabase
+// table (KAN-74, see SPEC §17).
 
 interface BucketConfig {
   limit: number;

@@ -11,7 +11,7 @@ import type { PublicProfile } from '@/entities/profile';
 export interface MatchWithProfile {
   match: Match;
   profile: PublicProfile | null;
-  // TODO(spec): getLastMessages batch call would avoid N+1 queries here.
+  // One query per match for the last message (N+1): accepted, users have few matches (SPEC §17).
   lastMessage: Message | null;
 }
 
