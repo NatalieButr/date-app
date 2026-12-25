@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { streamTextDeltas } from '@/shared/lib/sse/streamTextDeltas';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 
@@ -24,37 +25,10 @@ async function fetchIcebreakers(matchId: string): Promise<string[]> {
   const res = await fetch(`/api/chat/${matchId}/icebreakers`, { method: 'POST' });
   if (!res.ok || !res.body) throw new Error('Failed to load icebreakers');
 
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
   let fullText = '';
-
-  let streamDone = false;
-  while (!streamDone) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    const chunk = decoder.decode(value, { stream: true });
-    for (const line of chunk.split('\n')) {
-      if (!line.startsWith('data: ')) continue;
-      const payload = line.slice(6).trim();
-      if (payload === '[DONE]') {
-        streamDone = true;
-        break;
-      }
-      try {
-        // JSON.parse returns unknown; Zod would be heavier than needed here
-        const event = JSON.parse(payload) as {
-          type: string;
-          delta?: { type: string; text?: string };
-        };
-        if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') {
-          fullText += event.delta.text ?? '';
-        }
-      } catch {
-        // ignore malformed SSE lines
-      }
-    }
-  }
-
+  await streamTextDeltas(res.body, (text) => {
+    fullText += text;
+  });
   return parseSuggestions(fullText);
 }
 
