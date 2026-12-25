@@ -8,9 +8,11 @@ export {
   SaveProfileSchema,
 } from './model/schemas';
 export { useOnboarding, type OnboardingStep, type OnboardingState } from './model/useOnboarding';
+export { useOnboardingFlow } from './model/useOnboardingFlow';
 export { streamChat, extractProfile, generateBio } from './api/onboardingClient';
 export { BasicInfoForm } from './ui/BasicInfoForm';
 export { OnboardingChat } from './ui/OnboardingChat';
+export { OnboardingProgress } from './ui/OnboardingProgress';
 export { BioPicker } from './ui/BioPicker';
 export { ExtractingStep } from './ui/ExtractingStep';
 export { GeneratingBioStep } from './ui/GeneratingBioStep';

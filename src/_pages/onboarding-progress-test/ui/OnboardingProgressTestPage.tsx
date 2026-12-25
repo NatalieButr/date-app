@@ -1,26 +1,20 @@
+import { OnboardingProgress, type OnboardingStep } from '@/features/onboarding';
+
+// The real component at every state.step. Step 3 ("Analyzing") shares display step 2 with step 2.
+const CASES: { label: string; step: OnboardingStep }[] = [
+  { label: 'Progress at display step 1', step: 1 },
+  { label: 'Progress at display step 2', step: 2 },
+  { label: 'Progress while analyzing', step: 3 },
+  { label: 'Progress at display step 3', step: 4 },
+];
+
 export function OnboardingProgressTestPage() {
   return (
     <div className="p-6 flex flex-col gap-8 max-w-md mx-auto">
-      {([1, 2, 3] as const).map((displayStep) => (
-        <section key={displayStep} aria-label={`Progress at display step ${displayStep}`}>
-          <h2 className="text-sm font-semibold mb-3">Display step {displayStep} of 3</h2>
-          <div
-            role="progressbar"
-            aria-valuenow={displayStep}
-            aria-valuemin={1}
-            aria-valuemax={3}
-            aria-label="Onboarding progress"
-            className="flex items-center gap-2"
-          >
-            {[1, 2, 3].map((s) => (
-              <div
-                key={s}
-                className={`h-1.5 flex-1 rounded-full transition-colors ${
-                  s <= displayStep ? 'bg-primary' : 'bg-muted'
-                }`}
-              />
-            ))}
-          </div>
+      {CASES.map(({ label, step }) => (
+        <section key={step} aria-label={label}>
+          <h2 className="text-sm font-semibold mb-3">{label}</h2>
+          <OnboardingProgress step={step} />
         </section>
       ))}
     </div>

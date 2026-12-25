@@ -40,6 +40,23 @@ test.describe('Progress bar ARIA (KAN-35)', () => {
     const section = page.getByRole('region', { name: 'Progress at display step 3' });
     await expect(section.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '3');
   });
+
+  test('analyzing shares display step 2 and says so', async ({ page }) => {
+    const section = page.getByRole('region', { name: 'Progress while analyzing' });
+    await expect(section.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
+    await expect(section.getByText('Step 2 of 3 — Analyzing…')).toBeVisible();
+  });
+
+  test('each step shows its label', async ({ page }) => {
+    const labels: [string, string][] = [
+      ['Progress at display step 1', 'Step 1 of 3 — Basic info'],
+      ['Progress at display step 2', 'Step 2 of 3 — Chat'],
+      ['Progress at display step 3', 'Step 3 of 3 — Your bio'],
+    ];
+    for (const [region, text] of labels) {
+      await expect(page.getByRole('region', { name: region }).getByText(text)).toBeVisible();
+    }
+  });
 });
 
 test.describe('Textarea labels (KAN-34)', () => {
