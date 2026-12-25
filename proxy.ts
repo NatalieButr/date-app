@@ -10,10 +10,13 @@ const PUBLIC_PATHS = [
   '/login',
   '/forgot-password',
   '/reset-password',
-  // /match-modal-test is a test-only route; only expose it when USE_TEST_ROUTES is set
+  // The *-test routes are test-only; only expose them when USE_TEST_ROUTES is exactly '1'
   // (playwright.config.ts webServer.env sets this during e2e runs). In production the
-  // var is absent and the route is not public — unauthenticated requests redirect to /login.
-  ...(process.env.USE_TEST_ROUTES
+  // var is absent and the routes are not public — unauthenticated requests redirect to /login.
+  // Keep this check in step with serverEnv().USE_TEST_ROUTES (src/shared/config/env.server.ts).
+  // It reads process.env directly because serverEnv() would validate every server secret
+  // inside the proxy.
+  ...(process.env.USE_TEST_ROUTES === '1'
     ? [
         '/match-modal-test',
         '/admin-landmark-test',

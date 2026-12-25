@@ -14,13 +14,12 @@ const REQUIRED = {
 async function useTestRoutes(value: string | undefined): Promise<boolean> {
   vi.resetModules(); // serverEnv() caches the parsed env at module level
   for (const [k, v] of Object.entries(REQUIRED)) vi.stubEnv(k, v);
-  if (value === undefined) vi.stubEnv('USE_TEST_ROUTES', undefined);
-  else vi.stubEnv('USE_TEST_ROUTES', value);
+  vi.stubEnv('USE_TEST_ROUTES', value);
   const { serverEnv } = await import('../env.server');
   return serverEnv().USE_TEST_ROUTES;
 }
 
-describe('serverEnv().USE_TEST_ROUTES (KAN-69)', () => {
+describe('serverEnv().USE_TEST_ROUTES', () => {
   beforeEach(() => {
     vi.unstubAllEnvs();
   });
