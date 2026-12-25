@@ -28,10 +28,13 @@ const ServerEnvSchema = z.object({
     .optional()
     .transform((v) => v || undefined),
   SITE_URL: z.string().url().min(1),
-  // Enables /match-modal-test for e2e dialog accessibility tests (KAN-31).
-  // Set to any non-empty string to activate; playwright.config.ts does this automatically.
-  // Not set in production deployments, so the route returns 404 there.
-  USE_TEST_ROUTES: z.string().optional(),
+  // Enables the test-only *-test pages used by the e2e specs (list in .env.example).
+  // Only the exact value '1' turns it on ('0', 'false', 'true' and empty do not);
+  // playwright.config.ts sets it automatically. Not set in production, so those routes 404.
+  USE_TEST_ROUTES: z
+    .string()
+    .optional()
+    .transform((v) => v === '1'),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
