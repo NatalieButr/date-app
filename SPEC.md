@@ -366,6 +366,9 @@ alter table ai_model_pricing enable row level security;
 
 - `record_swipe(target uuid, dir text) returns table(matched boolean, match_id uuid)` — вставка свайпа и, при встречном лайке, создание матча в одной транзакции.
 - `match_candidates(viewer uuid, k int) returns setof public_profiles` — фильтры + сортировка по `embedding <=> viewer.embedding`.
+- `search_profiles_by_embedding(query_embedding vector(1024), exclude_id uuid, k int, filter_city text default null) returns setof public_profiles` — поиск Wingman по произвольному эмбеддингу запроса.
+- `insert_warning_and_count(p_user_id uuid, p_match_id uuid, p_message_id uuid default null, p_reason text default '') returns int` — атомарно добавляет предупреждение модерации и возвращает общее число предупреждений пользователя.
+- **Права на RPC (KAN-67):** все RPC — `security definer`, поэтому `EXECUTE` отозван у `public`, `anon` и `authenticated` и выдан обратно точечно: `insert_warning_and_count`, `search_profiles_by_embedding` — только `service_role` (admin-клиент); `record_swipe`, `match_candidates` — `authenticated` и `service_role`. Новая `security definer`-функция обязана иметь `revoke execute` в той же миграции (проверяет `shared/api/supabase/__tests__/rpcGrants.test.ts`).
 
 **RLS**
 
