@@ -29,6 +29,13 @@ function revokedFrom(source: string, fn: string, role: string): boolean {
   ).test(source);
 }
 
+function grantedTo(source: string, fn: string, role: string): boolean {
+  return new RegExp(
+    `grant\\s+execute\\s+on\\s+function\\s+${fn}\\s*\\([^)]*\\)\\s+to\\s+[^;]*\\b${role}\\b`,
+    'i',
+  ).test(source);
+}
+
 describe('SECURITY DEFINER RPC grants (KAN-67)', () => {
   const fns = securityDefinerFunctions(sql);
 
@@ -52,6 +59,17 @@ describe('SECURITY DEFINER RPC grants (KAN-67)', () => {
     '%s: server-only, also revoked from authenticated',
     (fn) => {
       expect(revokedFrom(sql, fn, 'authenticated')).toBe(true);
+    },
+  );
+
+  it.each(fns)('%s: still granted to service_role (admin client)', (fn) => {
+    expect(grantedTo(sql, fn, 'service_role')).toBe(true);
+  });
+
+  it.each(['record_swipe', 'match_candidates'])(
+    '%s: still granted to authenticated (called as the signed-in user)',
+    (fn) => {
+      expect(grantedTo(sql, fn, 'authenticated')).toBe(true);
     },
   );
 });
