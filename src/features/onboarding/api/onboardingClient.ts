@@ -1,5 +1,7 @@
 'use client';
 
+import { streamTextDeltas } from '@/shared/lib/sse/streamTextDeltas';
+
 import type { ChatMessage, ProfileExtract, BioOptions, BasicInfo } from '../model/schemas';
 
 export async function extractProfile(messages: ChatMessage[], basicInfo?: BasicInfo): Promise<ProfileExtract> {
@@ -28,53 +30,18 @@ export async function generateBio(messages: ChatMessage[], basicInfo?: BasicInfo
   return res.json() as Promise<BioOptions>; // server validates with BioOptionsSchema; cast is safe
 }
 
-export function streamChat(
+export async function streamChat(
   messages: ChatMessage[],
   onToken: (text: string) => void,
   signal?: AbortSignal,
   basicInfo?: BasicInfo,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    fetch('/api/onboarding/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages, basicInfo }),
-      signal,
-    })
-      .then((res) => {
-        if (!res.ok || !res.body) {
-          reject(new Error('Chat stream failed'));
-          return;
-        }
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-
-        function pump(): Promise<void> {
-          return reader.read().then(({ done, value }) => {
-            if (done) {
-              resolve();
-              return;
-            }
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() ?? '';
-            for (const line of lines) {
-              if (!line.startsWith('data: ')) continue;
-              try {
-                const event = JSON.parse(line.slice(6)) as { type?: string; delta?: { type?: string; text?: string } };
-                if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') {
-                  onToken(event.delta.text ?? '');
-                }
-              } catch {
-                // ignore parse errors
-              }
-            }
-            return pump();
-          });
-        }
-        return pump();
-      })
-      .catch(reject);
+  const res = await fetch('/api/onboarding/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages, basicInfo }),
+    signal,
   });
+  if (!res.ok || !res.body) throw new Error('Chat stream failed');
+  await streamTextDeltas(res.body, onToken);
 }
