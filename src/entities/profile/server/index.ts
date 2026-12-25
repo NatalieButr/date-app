@@ -53,8 +53,9 @@ export async function searchProfilesByQuery(
   return (data ?? []).map((row: unknown) => PublicProfileSchema.parse(row));
 }
 
-// TODO(spec): uses admin client (bypasses RLS), so callers must restrict what they expose
-// (KAN-71, see SPEC §17).
+// Reads the full row through the admin client (bypasses RLS). Use it only for the viewer's own
+// profile or for a match partner. For an id that comes from a model or a request use
+// getPublicProfile() below (KAN-71, SPEC §17).
 export async function getProfile(id: string): Promise<ProfileRow | null> {
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.from('profiles').select('*').eq('id', id).single();
@@ -63,4 +64,17 @@ export async function getProfile(id: string): Promise<ProfileRow | null> {
     throw new Error(`getProfile failed for ${id}: ${error.message}`);
   }
   return ProfileRowSchema.parse(data);
+}
+
+// Same data as the public_profiles view: only onboarded profiles and only public columns.
+// Returns null for an unknown or not-yet-onboarded id.
+export async function getPublicProfile(id: string): Promise<PublicProfile | null> {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from('public_profiles')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new Error(`getPublicProfile failed for ${id}: ${error.message}`);
+  return data ? PublicProfileSchema.parse(data) : null;
 }

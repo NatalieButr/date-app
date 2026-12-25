@@ -5,4 +5,5 @@ export {
   searchProfilesByVector,
   searchProfilesByQuery,
   getProfile,
+  getPublicProfile,
 } from './server/index';

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { complete } from '@/shared/ai';
-import { getProfile } from '@/entities/profile/server';
+import { getProfile, getPublicProfile } from '@/entities/profile/server';
 
 import { DraftMessageInputSchema } from '../../model/schemas';
 
@@ -13,7 +13,10 @@ export async function draftMessageTool(
 ): Promise<{ text: string }> {
   const { target_id, intent } = DraftMessageInputSchema.parse(rawInput);
 
-  const [viewerRow, targetRow] = await Promise.all([getProfile(viewerId), getProfile(target_id)]);
+  const [viewerRow, targetRow] = await Promise.all([
+    getProfile(viewerId),
+    getPublicProfile(target_id),
+  ]);
 
   const viewerBio = viewerRow?.bio ?? '';
   const targetBio = targetRow?.bio ?? '';
