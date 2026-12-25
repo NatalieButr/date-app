@@ -1,9 +1,10 @@
 import 'server-only';
 
-import { RateLimitError } from './errors';
+import { z } from 'zod';
 
-// TODO(spec): this is in-memory and per-instance. Decision: move to a shared Supabase
-// table (KAN-74, see SPEC §17).
+import { createSupabaseAdminClient } from '@/shared/api/supabase/admin';
+
+import { RateLimitError } from './errors';
 
 interface BucketConfig {
   limit: number;
@@ -15,27 +16,33 @@ const BUCKET_CONFIGS: Record<string, BucketConfig> = {
   wingman: { limit: 100, windowMs: 86_400_000 },
 };
 
-interface Window {
-  count: number;
-  resetAt: number;
-}
+const HitRowSchema = z.object({ allowed: z.boolean(), retry_after_ms: z.number() });
 
-const windows = new Map<string, Window>();
-
+/**
+ * Shared fixed-window limiter backed by the `rate_limits` table (RPC `rate_limit_hit`, SPEC §6).
+ * Fails closed: if the DB call fails, the error propagates (HTTP 500) instead of letting the
+ * request through, so a DB outage cannot turn into unbounded Claude spend.
+ */
 export async function rateLimit(userId: string, bucket: string): Promise<void> {
   const config = BUCKET_CONFIGS[bucket] ?? BUCKET_CONFIGS['default']!;
-  const key = `${userId}:${bucket}`;
-  const now = Date.now();
 
-  let win = windows.get(key);
-  if (!win || now >= win.resetAt) {
-    win = { count: 0, resetAt: now + config.windowMs };
-    windows.set(key, win);
-  }
+  // `as` cast: rate_limit_hit is not in the generated database.types.ts until `npm run db:types`
+  // is run against the migrated DB. Remove the cast after regenerating. The response is still
+  // validated with Zod below.
+  const supabase = createSupabaseAdminClient() as unknown as {
+    rpc(
+      fn: 'rate_limit_hit',
+      args: { p_key: string; p_window_ms: number; p_limit: number },
+    ): PromiseLike<{ data: unknown; error: { message: string } | null }>;
+  };
 
-  if (win.count >= config.limit) {
-    throw new RateLimitError(bucket, win.resetAt - now);
-  }
+  const { data, error } = await supabase.rpc('rate_limit_hit', {
+    p_key: `${userId}:${bucket}`,
+    p_window_ms: config.windowMs,
+    p_limit: config.limit,
+  });
+  if (error) throw new Error(`rateLimit failed for bucket ${bucket}: ${error.message}`);
 
-  win.count++;
+  const row = z.array(HitRowSchema).min(1).parse(data)[0]!;
+  if (!row.allowed) throw new RateLimitError(bucket, row.retry_after_ms);
 }
