@@ -34,8 +34,8 @@ export default defineConfig({
         url: baseURL,
         reuseExistingServer: !isCI,
         timeout: 120_000,
-        // Enables /match-modal-test for e2e dialog accessibility tests (KAN-31).
-        // The route calls notFound() unless this var is set, so it is unreachable in production.
+        // Enables the test-only *-test pages used by the e2e specs (the list is in .env.example).
+        // Each of those routes calls notFound() unless this var is set, so they are unreachable in production.
         env: { USE_TEST_ROUTES: '1' },
       },
 });
