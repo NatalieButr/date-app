@@ -18,8 +18,6 @@ export async function upsertProfileEmbedding(id: string, embedding: number[]): P
   if (error) throw new Error(`upsertProfileEmbedding failed for ${id}: ${error.message}`);
 }
 
-// TODO(spec): match_candidates RPC filters by viewer's looking_for — viewer UUID required.
-// When called from Wingman search (no viewer context), pass a sentinel or extend the RPC.
 export async function searchProfilesByVector(
   viewerId: string,
   limit: number,
@@ -55,8 +53,8 @@ export async function searchProfilesByQuery(
   return (data ?? []).map((row: unknown) => PublicProfileSchema.parse(row));
 }
 
-// TODO(spec): uses admin client (bypasses RLS). T-06 feed endpoint should use the
-// RLS server client instead so users cannot fetch arbitrary profiles directly.
+// TODO(spec): uses admin client (bypasses RLS), so callers must restrict what they expose
+// (KAN-71, see SPEC §17).
 export async function getProfile(id: string): Promise<ProfileRow | null> {
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.from('profiles').select('*').eq('id', id).single();

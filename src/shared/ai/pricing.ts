@@ -11,7 +11,7 @@ const FALLBACK_TIER_PRICING: Record<'smart' | 'fast', TierPricing> = {
   fast: { inputPerMtk: 0.8, outputPerMtk: 4.0, cacheWritePerMtk: 1.0, cacheReadPerMtk: 0.08 },
 };
 
-// TODO(spec): add Voyage pricing to ai_model_pricing table so it can be updated without a redeploy.
+// Voyage price stays a constant on purpose: embedding cost is small and the price rarely changes (SPEC §17).
 const VOYAGE_PRICE_PER_MTK = 0.06;
 
 interface TierPricing {

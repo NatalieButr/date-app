@@ -11,9 +11,8 @@ import type { EvalCase, EvalReport, EvalResult } from './types';
 
 // Bump this string when moderation or rerank prompt versions change.
 // Keep in sync with PROMPT_VERSION in src/entities/message/server/moderate.ts.
-// TODO(spec): SPEC §F10 requires "% valid JSON on first attempt" — currently
-//   structured() retries silently; surfacing retry count needs a change to
-//   shared/ai/structured.ts or an ai_calls flag. Left for Natallia to decide.
+// TODO(spec): SPEC §F10 requires "% valid JSON on first attempt" — structured() retries
+//   silently; surfacing the attempt count is KAN-76 (see SPEC §17).
 const PROMPT_VER = 'mod-1.0.1';
 
 // ── Verdict ordering ──────────────────────────────────────────────────────────
