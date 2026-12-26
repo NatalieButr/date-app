@@ -5,6 +5,7 @@ import { toJSONSchema } from 'zod/v4/core';
 import type { Tool, ToolUseBlock } from '@anthropic-ai/sdk/resources';
 import { complete } from './complete';
 import type { CallOptions } from './complete';
+import { recordStructuredAttempt } from './attempts';
 import { StructuredOutputError } from './errors';
 
 export async function structured<T>(opts: CallOptions, schema: ZodType<T>): Promise<T> {
@@ -30,11 +31,17 @@ export async function structured<T>(opts: CallOptions, schema: ZodType<T>): Prom
     (b): b is ToolUseBlock => b.type === 'tool_use' && b.name === toolName,
   );
   if (!toolBlock) {
+    recordStructuredAttempt({ attempts: 1, validFirstTry: false });
     throw new StructuredOutputError('No tool_use block in response');
   }
 
   const result1 = schema.safeParse(toolBlock.input);
-  if (result1.success) return result1.data;
+  if (result1.success) {
+    recordStructuredAttempt({ attempts: 1, validFirstTry: true });
+    return result1.data;
+  }
+  // From here on the first attempt is known to be invalid; the retry always counts as attempt 2.
+  recordStructuredAttempt({ attempts: 2, validFirstTry: false });
 
   // One retry with the validation error sent back as a tool result
   const retryOpts: CallOptions = {

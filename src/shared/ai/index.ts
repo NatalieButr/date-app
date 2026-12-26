@@ -13,6 +13,7 @@ export type {
 export { complete } from './complete';
 export { stream } from './stream';
 export { structured } from './structured';
+export { withStructuredAttemptSink, type StructuredAttempt } from './attempts';
 export { embed } from './embeddings';
 export { rateLimit } from './rate-limit';
 export { AiCallError, StructuredOutputError, RateLimitError } from './errors';

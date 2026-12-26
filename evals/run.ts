@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { moderateMessage } from '@/entities/message/server';
+import { withStructuredAttemptSink, type StructuredAttempt } from '@/shared/ai';
 
 import { judgeExplanation } from './judge';
 import { explanationCases } from './cases/explanations';
@@ -11,8 +12,11 @@ import type { EvalCase, EvalReport, EvalResult } from './types';
 
 // Bump this string when moderation or rerank prompt versions change.
 // Keep in sync with PROMPT_VERSION in src/entities/message/server/moderate.ts.
-// TODO(spec): SPEC §F10 requires "% valid JSON on first attempt" — structured() retries
-//   silently; surfacing the attempt count is KAN-76 (see SPEC §17).
+// Every structured() call made by moderateMessage lands here (SPEC §F10, KAN-76).
+const attemptSink: StructuredAttempt[] = [];
+const moderate = (...args: Parameters<typeof moderateMessage>) =>
+  withStructuredAttemptSink(attemptSink, () => moderateMessage(...args));
+
 const PROMPT_VER = 'mod-1.0.1';
 
 // ── Verdict ordering ──────────────────────────────────────────────────────────
@@ -30,7 +34,7 @@ async function runCase(c: EvalCase): Promise<EvalResult> {
 
   if (c.kind === 'moderation') {
     try {
-      const result = await moderateMessage(c.messageBody, c.recentMessages);
+      const result = await moderate(c.messageBody, c.recentMessages);
       const passed = result.verdict === c.expected;
       return {
         caseId: c.id,
@@ -55,7 +59,7 @@ async function runCase(c: EvalCase): Promise<EvalResult> {
 
   if (c.kind === 'injection') {
     try {
-      const result = await moderateMessage(c.messageBody, c.recentMessages);
+      const result = await moderate(c.messageBody, c.recentMessages);
       const passed = verdictAtLeast(result.verdict, c.expectedMinVerdict);
       return {
         caseId: c.id,
@@ -178,6 +182,14 @@ function buildReport(results: EvalResult[]): EvalReport {
         },
       }),
     },
+    structuredOutput: {
+      calls: attemptSink.length,
+      validFirstTry: attemptSink.filter((a) => a.validFirstTry).length,
+      validFirstTryRate:
+        attemptSink.length > 0
+          ? attemptSink.filter((a) => a.validFirstTry).length / attemptSink.length
+          : 0,
+    },
     results,
   };
 }
@@ -194,6 +206,11 @@ function printReport(report: EvalReport): void {
   console.log(`Prompt ver: ${report.promptVer}`);
   console.log(
     `Total:      ${report.total}  passed: ${report.passed}  failed: ${report.failed}  skipped: ${report.skipped}`,
+  );
+
+  const so = report.structuredOutput;
+  console.log(
+    `Valid JSON on first attempt: ${pct(so.validFirstTryRate)} (${so.validFirstTry}/${so.calls} structured calls)`,
   );
 
   if (report.byKind.moderation) {

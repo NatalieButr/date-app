@@ -111,6 +111,12 @@ export const EvalReportSchema = z.object({
       })
       .optional(),
   }),
+  // structured() calls made by the moderation/injection cases (KAN-76).
+  structuredOutput: z.object({
+    calls: z.number().int(),
+    validFirstTry: z.number().int(),
+    validFirstTryRate: z.number(),
+  }),
   results: z.array(EvalResultSchema),
 });
 export type EvalReport = z.infer<typeof EvalReportSchema>;
