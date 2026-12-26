@@ -18,19 +18,6 @@ export async function upsertProfileEmbedding(id: string, embedding: number[]): P
   if (error) throw new Error(`upsertProfileEmbedding failed for ${id}: ${error.message}`);
 }
 
-export async function searchProfilesByVector(
-  viewerId: string,
-  limit: number,
-): Promise<PublicProfile[]> {
-  const supabase = createSupabaseAdminClient();
-  const { data, error } = await supabase.rpc('match_candidates', {
-    viewer: viewerId,
-    k: limit,
-  });
-  if (error) throw new Error(`searchProfilesByVector failed: ${error.message}`);
-  return (data ?? []).map((row: unknown) => PublicProfileSchema.parse(row));
-}
-
 export async function searchProfilesByQuery(
   viewerId: string,
   query: string,
