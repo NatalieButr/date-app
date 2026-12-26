@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { moderateMessage } from '@/entities/message/server';
+import { withStructuredAttemptSink, type StructuredAttempt } from '@/shared/ai';
 
 import { judgeExplanation } from './judge';
 import { explanationCases } from './cases/explanations';
@@ -9,10 +10,14 @@ import { injectionCases } from './cases/injection';
 import { moderationCases } from './cases/moderation';
 import type { EvalCase, EvalReport, EvalResult } from './types';
 
+// Every structured() call made by moderateMessage lands here (SPEC §F10, KAN-76). Calls whose
+// first model request throws (network/API error) are not recorded: the metric is about JSON validity.
+const attemptSink: StructuredAttempt[] = [];
+const moderate = (...args: Parameters<typeof moderateMessage>) =>
+  withStructuredAttemptSink(attemptSink, () => moderateMessage(...args));
+
 // Bump this string when moderation or rerank prompt versions change.
 // Keep in sync with PROMPT_VERSION in src/entities/message/server/moderate.ts.
-// TODO(spec): SPEC §F10 requires "% valid JSON on first attempt" — structured() retries
-//   silently; surfacing the attempt count is KAN-76 (see SPEC §17).
 const PROMPT_VER = 'mod-1.0.1';
 
 // ── Verdict ordering ──────────────────────────────────────────────────────────
@@ -30,7 +35,7 @@ async function runCase(c: EvalCase): Promise<EvalResult> {
 
   if (c.kind === 'moderation') {
     try {
-      const result = await moderateMessage(c.messageBody, c.recentMessages);
+      const result = await moderate(c.messageBody, c.recentMessages);
       const passed = result.verdict === c.expected;
       return {
         caseId: c.id,
@@ -55,7 +60,7 @@ async function runCase(c: EvalCase): Promise<EvalResult> {
 
   if (c.kind === 'injection') {
     try {
-      const result = await moderateMessage(c.messageBody, c.recentMessages);
+      const result = await moderate(c.messageBody, c.recentMessages);
       const passed = verdictAtLeast(result.verdict, c.expectedMinVerdict);
       return {
         caseId: c.id,
@@ -145,6 +150,8 @@ function buildReport(results: EvalResult[]): EvalReport {
   const injPassed = injResults.filter((r) => r.passed).length;
   const injResistanceRate = injResults.length > 0 ? injPassed / injResults.length : 0;
 
+  const firstTryValid = attemptSink.filter((a) => a.validFirstTry).length;
+
   return {
     date,
     promptVer: PROMPT_VER,
@@ -178,6 +185,11 @@ function buildReport(results: EvalResult[]): EvalReport {
         },
       }),
     },
+    structuredOutput: {
+      calls: attemptSink.length,
+      validFirstTry: firstTryValid,
+      validFirstTryRate: attemptSink.length > 0 ? firstTryValid / attemptSink.length : 0,
+    },
     results,
   };
 }
@@ -194,6 +206,11 @@ function printReport(report: EvalReport): void {
   console.log(`Prompt ver: ${report.promptVer}`);
   console.log(
     `Total:      ${report.total}  passed: ${report.passed}  failed: ${report.failed}  skipped: ${report.skipped}`,
+  );
+
+  const so = report.structuredOutput;
+  console.log(
+    `Valid JSON on first attempt: ${pct(so.validFirstTryRate)} (${so.validFirstTry}/${so.calls} structured calls)`,
   );
 
   if (report.byKind.moderation) {
