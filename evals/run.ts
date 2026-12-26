@@ -10,13 +10,14 @@ import { injectionCases } from './cases/injection';
 import { moderationCases } from './cases/moderation';
 import type { EvalCase, EvalReport, EvalResult } from './types';
 
-// Bump this string when moderation or rerank prompt versions change.
-// Keep in sync with PROMPT_VERSION in src/entities/message/server/moderate.ts.
-// Every structured() call made by moderateMessage lands here (SPEC §F10, KAN-76).
+// Every structured() call made by moderateMessage lands here (SPEC §F10, KAN-76). Calls whose
+// first model request throws (network/API error) are not recorded: the metric is about JSON validity.
 const attemptSink: StructuredAttempt[] = [];
 const moderate = (...args: Parameters<typeof moderateMessage>) =>
   withStructuredAttemptSink(attemptSink, () => moderateMessage(...args));
 
+// Bump this string when moderation or rerank prompt versions change.
+// Keep in sync with PROMPT_VERSION in src/entities/message/server/moderate.ts.
 const PROMPT_VER = 'mod-1.0.1';
 
 // ── Verdict ordering ──────────────────────────────────────────────────────────
@@ -149,6 +150,8 @@ function buildReport(results: EvalResult[]): EvalReport {
   const injPassed = injResults.filter((r) => r.passed).length;
   const injResistanceRate = injResults.length > 0 ? injPassed / injResults.length : 0;
 
+  const firstTryValid = attemptSink.filter((a) => a.validFirstTry).length;
+
   return {
     date,
     promptVer: PROMPT_VER,
@@ -184,11 +187,8 @@ function buildReport(results: EvalResult[]): EvalReport {
     },
     structuredOutput: {
       calls: attemptSink.length,
-      validFirstTry: attemptSink.filter((a) => a.validFirstTry).length,
-      validFirstTryRate:
-        attemptSink.length > 0
-          ? attemptSink.filter((a) => a.validFirstTry).length / attemptSink.length
-          : 0,
+      validFirstTry: firstTryValid,
+      validFirstTryRate: attemptSink.length > 0 ? firstTryValid / attemptSink.length : 0,
     },
     results,
   };
