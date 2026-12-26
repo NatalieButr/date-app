@@ -1,74 +1,72 @@
-import { describe, it, expect, vi } from 'vitest';
-import { rateLimit } from '../rate-limit';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+
+vi.mock('@/shared/api/supabase/admin', () => ({
+  createSupabaseAdminClient: () => ({ rpc }),
+}));
+
 import { RateLimitError } from '../errors';
+import { rateLimit } from '../rate-limit';
 
-// Each test uses a unique userId so the shared in-memory windows map never bleeds between cases.
-let uid = 0;
-const nextUser = () => `test-user-${++uid}`;
+const allowed = { data: [{ allowed: true, retry_after_ms: 1000 }], error: null };
+const blocked = { data: [{ allowed: false, retry_after_ms: 4500 }], error: null };
 
-vi.useFakeTimers();
+beforeEach(() => {
+  rpc.mockReset();
+});
 
-describe('rateLimit — default bucket (30 req/min)', () => {
-  it('allows requests under the limit', async () => {
-    const user = nextUser();
-    for (let i = 0; i < 30; i++) {
-      await expect(rateLimit(user, 'default')).resolves.toBeUndefined();
-    }
+describe('rateLimit', () => {
+  it('resolves when the RPC reports the call as allowed', async () => {
+    rpc.mockResolvedValue(allowed);
+    await expect(rateLimit('u1', 'default')).resolves.toBeUndefined();
   });
 
-  it('throws RateLimitError on the 31st request', async () => {
-    const user = nextUser();
-    for (let i = 0; i < 30; i++) {
-      await rateLimit(user, 'default');
-    }
-    await expect(rateLimit(user, 'default')).rejects.toBeInstanceOf(RateLimitError);
-  });
-
-  it('resets the window after windowMs elapses', async () => {
-    const user = nextUser();
-    for (let i = 0; i < 30; i++) {
-      await rateLimit(user, 'default');
-    }
-    vi.advanceTimersByTime(61_000);
-    await expect(rateLimit(user, 'default')).resolves.toBeUndefined();
-  });
-
-  it('tracks limits per user independently', async () => {
-    const userA = nextUser();
-    const userB = nextUser();
-    for (let i = 0; i < 30; i++) {
-      await rateLimit(userA, 'default');
-    }
-    await expect(rateLimit(userB, 'default')).resolves.toBeUndefined();
-  });
-
-  it('RateLimitError carries the bucket name', async () => {
-    const user = nextUser();
-    for (let i = 0; i < 30; i++) {
-      await rateLimit(user, 'default');
-    }
-    const err = await rateLimit(user, 'default').catch((e) => e);
+  it('throws RateLimitError with bucket and retryAfterMs when blocked', async () => {
+    rpc.mockResolvedValue(blocked);
+    const err = await rateLimit('u1', 'coach').catch((e: unknown) => e);
     expect(err).toBeInstanceOf(RateLimitError);
-    expect((err as RateLimitError).bucket).toBe('default');
+    expect((err as RateLimitError).bucket).toBe('coach');
+    expect((err as RateLimitError).retryAfterMs).toBe(4500);
   });
-});
 
-describe('rateLimit — wingman bucket (100 req/day)', () => {
-  it('allows exactly 100 requests then blocks', async () => {
-    const user = nextUser();
-    for (let i = 0; i < 100; i++) {
-      await expect(rateLimit(user, 'wingman')).resolves.toBeUndefined();
-    }
-    await expect(rateLimit(user, 'wingman')).rejects.toBeInstanceOf(RateLimitError);
+  it('sends a per-user, per-bucket key and the default limits', async () => {
+    rpc.mockResolvedValue(allowed);
+    await rateLimit('u1', 'default');
+    expect(rpc).toHaveBeenCalledWith('rate_limit_hit', {
+      p_key: 'u1:default',
+      p_window_ms: 60_000,
+      p_limit: 30,
+    });
   });
-});
 
-describe('rateLimit — unknown bucket falls back to default', () => {
-  it('uses default limits for unknown bucket names', async () => {
-    const user = nextUser();
-    for (let i = 0; i < 30; i++) {
-      await rateLimit(user, 'unknown');
-    }
-    await expect(rateLimit(user, 'unknown')).rejects.toBeInstanceOf(RateLimitError);
+  it('uses the daily limits for the wingman bucket', async () => {
+    rpc.mockResolvedValue(allowed);
+    await rateLimit('u1', 'wingman');
+    expect(rpc).toHaveBeenCalledWith('rate_limit_hit', {
+      p_key: 'u1:wingman',
+      p_window_ms: 86_400_000,
+      p_limit: 100,
+    });
+  });
+
+  it('falls back to the default limits for an unknown bucket but keeps its own key', async () => {
+    rpc.mockResolvedValue(allowed);
+    await rateLimit('u1', 'unknown');
+    expect(rpc).toHaveBeenCalledWith('rate_limit_hit', {
+      p_key: 'u1:unknown',
+      p_window_ms: 60_000,
+      p_limit: 30,
+    });
+  });
+
+  it('fails closed when the DB call errors', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'connection refused' } });
+    await expect(rateLimit('u1', 'default')).rejects.toThrow(/connection refused/);
+  });
+
+  it('fails closed on a malformed RPC response', async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    await expect(rateLimit('u1', 'default')).rejects.toThrow();
   });
 });

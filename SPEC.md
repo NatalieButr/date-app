@@ -332,6 +332,14 @@ create index on user_warnings (user_id, created_at);
 -- Only admin client. No user-visible RLS policy.
 alter table user_warnings enable row level security;
 
+create table rate_limits (          -- KAN-74: общий счётчик лимитера (fixed window)
+  key          text        not null,    -- '<userId>:<bucket>'
+  window_start timestamptz not null,
+  count        int         not null default 0,
+  primary key (key, window_start)
+);
+-- RLS включён, политик нет: только admin-клиент.
+
 create table ai_calls (
   id                 uuid primary key default gen_random_uuid(),
   user_id            uuid,
@@ -367,8 +375,9 @@ alter table ai_model_pricing enable row level security;
 - `record_swipe(target uuid, dir text) returns table(matched boolean, match_id uuid)` — вставка свайпа и, при встречном лайке, создание матча в одной транзакции.
 - `match_candidates(viewer uuid, k int) returns setof public_profiles` — фильтры + сортировка по `embedding <=> viewer.embedding`.
 - `search_profiles_by_embedding(query_embedding vector(1024), exclude_id uuid, k int, filter_city text default null) returns setof public_profiles` — поиск Wingman по произвольному эмбеддингу запроса.
+- `rate_limit_hit(p_key text, p_window_ms int, p_limit int) returns table (allowed boolean, retry_after_ms int)` — атомарно увеличивает счётчик текущего окна в `rate_limits`; ~1% вызовов чистят окна старше 2 суток. Только `service_role`. При ошибке БД `rateLimit()` не пропускает запрос (fail closed → 500).
 - `insert_warning_and_count(p_user_id uuid, p_match_id uuid, p_message_id uuid default null, p_reason text default '') returns int` — атомарно добавляет предупреждение модерации и возвращает общее число предупреждений пользователя.
-- **Права на RPC (KAN-67):** все RPC — `security definer`, поэтому `EXECUTE` отозван у `public`, `anon` и `authenticated` и выдан обратно точечно: `insert_warning_and_count`, `search_profiles_by_embedding` — только `service_role` (admin-клиент); `record_swipe`, `match_candidates` — `authenticated` и `service_role`. Новая `security definer`-функция обязана иметь `revoke execute` в той же миграции (проверяет `shared/api/supabase/__tests__/rpcGrants.test.ts`).
+- **Права на RPC (KAN-67):** все RPC — `security definer`, поэтому `EXECUTE` отозван у `public`, `anon` и `authenticated` и выдан обратно точечно: `insert_warning_and_count`, `search_profiles_by_embedding`, `rate_limit_hit` — только `service_role` (admin-клиент); `record_swipe`, `match_candidates` — `authenticated` и `service_role`. Новая `security definer`-функция обязана иметь `revoke execute` в той же миграции (проверяет `shared/api/supabase/__tests__/rpcGrants.test.ts`).
 
 **RLS**
 
@@ -812,7 +821,7 @@ $5–10 кредитов Claude Console на неделю (оценка), лим
 
 | Тема                                 | Решение                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rate limiter                         | Общее хранилище — таблица в Supabase (не Redis). Сейчас лимитер в памяти одного инстанса; перенос — KAN-74.                                                                                                                                                                                                                                                                                                                     |
+| Rate limiter                         | Общее хранилище — таблица в Supabase (не Redis). Реализовано в KAN-74: таблица `rate_limits` + RPC `rate_limit_hit` (§6); при ошибке БД — fail closed. Миграцию нужно применить (`supabase db push`) и выполнить `npm run db:types`.                                                                                                                                                                                                                                                                                                                     |
 | `getProfile` через admin-клиент      | Читает в обход RLS, id приходит от LLM/пользователя в Wingman. Решено (KAN-71): всё, что приходит по id от LLM или пользователя (`get_profile`, адресат в `draft_message`), читается через `getPublicProfile` — только онбордившиеся профили и публичные колонки. Проверку «матч/кандидат» не добавляем: `public_profiles` и так доступна любому авторизованному. `getProfile` — только для своего профиля и партнёра по матчу. |
 | Поиск Wingman без контекста зрителя  | Устарело: поиск идёт через RPC `search_profiles_by_embedding` (admin-клиент); `match_candidates` всегда получает `viewer`.                                                                                                                                                                                                                                                                                                      |
 | N+1 в `getMyMatches` (Wingman)       | Принято: у пользователя мало матчей, на каждый — один запрос последнего сообщения. Пакетный `getLastMessages` — если станет заметно медленно.                                                                                                                                                                                                                                                                                   |
