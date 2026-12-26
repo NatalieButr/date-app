@@ -229,7 +229,7 @@ src/features/onboarding/
 | `shared/api/supabase`     | shared   | Клиенты (browser/server/admin), типы БД                                                                                                                  | §6 / T-02           |
 | `shared/config`           | shared   | Валидация env через Zod                                                                                                                                  | §12 / T-03          |
 | `entities/viewer`         | entities | Сессия, текущий профиль, `requireViewer()`, `isOnboarded()`, `isAdmin()`                                                                                 | T-04                |
-| `entities/profile`        | entities | Тип `Profile`/`PublicProfile`, `ProfileCard`, `getProfile`, `getPublicProfile`, `searchProfilesByVector`, `buildEmbeddingText`, `upsertProfileEmbedding` | F1, F3 / T-05, T-06 |
+| `entities/profile`        | entities | Тип `Profile`/`PublicProfile`, `ProfileCard`, `getProfile`, `getPublicProfile`, `searchProfilesByQuery`, `buildEmbeddingText`, `upsertProfileEmbedding` | F1, F3 / T-05, T-06 |
 | `entities/match`          | entities | Тип, `getMyMatches`, `getMatchForViewer`, `MatchListItem`                                                                                                | F3, F5 / T-06       |
 | `entities/message`        | entities | Тип, `MessageBubble`, `listMessages`, `subscribeToMatch`, `moderateMessage`, `createMessage`, `insertWarningAndCount`                                    | F5, F7 / T-09, T-10 |
 | `entities/ai-call`        | entities | Тип, агрегаты метрик для `/admin`                                                                                                                        | F9 / T-13           |
