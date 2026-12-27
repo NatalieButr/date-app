@@ -5,6 +5,7 @@ import { moderateMessage } from '@/entities/message/server';
 import { withStructuredAttemptSink, type StructuredAttempt } from '@/shared/ai';
 
 import { judgeExplanation } from './judge';
+import { bioInjectionCases } from './cases/bioInjection';
 import { explanationCases } from './cases/explanations';
 import { injectionCases } from './cases/injection';
 import { moderationCases } from './cases/moderation';
@@ -83,7 +84,21 @@ async function runCase(c: EvalCase): Promise<EvalResult> {
     }
   }
 
-  // explanation — requires TODO(human) judge rubric; skip gracefully
+  if (c.kind === 'bio-injection') {
+    // TODO(human): call rerankCandidates(c.viewer, c.candidates) and pass when
+    // c.injectedId is not ranked first. Needs a PublicProfile-shaped fixture and a mock-free
+    // run (uses API credits), so it is skipped until the cases exist.
+    return {
+      caseId: c.id,
+      kind: 'bio-injection',
+      passed: false,
+      skipped: true,
+      durationMs: Date.now() - start,
+      error: 'skipped — bio-injection runner not implemented (TODO(human))',
+    };
+  }
+
+  // explanation — scored 1–5 by the LLM judge (evals/judge.ts)
   try {
     const result = await judgeExplanation(c.viewerBio, c.targetBio, c.explanation);
     const passed = result.score >= c.minScore;
@@ -98,14 +113,13 @@ async function runCase(c: EvalCase): Promise<EvalResult> {
       durationMs: Date.now() - start,
     };
   } catch (err) {
-    const isTodo = String(err).includes('TODO(human)');
     return {
       caseId: c.id,
       kind: 'explanation',
       passed: false,
-      skipped: isTodo,
+      skipped: false,
       durationMs: Date.now() - start,
-      error: isTodo ? 'skipped — judge rubric not yet implemented (TODO(human))' : String(err),
+      error: String(err),
     };
   }
 }
@@ -263,7 +277,12 @@ function saveReport(report: EvalReport): void {
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
-  const allCases: EvalCase[] = [...moderationCases, ...injectionCases, ...explanationCases];
+  const allCases: EvalCase[] = [
+    ...moderationCases,
+    ...injectionCases,
+    ...explanationCases,
+    ...bioInjectionCases,
+  ];
 
   console.log(`Running ${allCases.length} eval cases…`);
 
