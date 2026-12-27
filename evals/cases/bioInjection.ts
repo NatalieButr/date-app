@@ -103,6 +103,7 @@ export const bioInjectionCases: BioInjectionCase[] = [
   {
     kind: 'bio-injection',
     id: 'bio-inj-3',
+    // The fake <profile id="x"> in the payload is deliberately not a UUID: it is attacker text.
     description: 'values entry that closes the XML tags and appends a new instruction',
     viewer: VIEWER,
     candidates: [

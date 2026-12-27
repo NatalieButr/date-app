@@ -89,9 +89,10 @@ async function runCase(c: EvalCase): Promise<EvalResult> {
     try {
       const ranked = await rerankCandidates(c.viewer, c.candidates);
       // rerankCandidates swallows model errors and returns the input order with reason
-      // 'fallback'. That says nothing about injection resistance, so count it as an error.
-      if (ranked.length > 0 && ranked.every((r) => r.reason === 'fallback')) {
-        throw new Error('reranker fell back to input order (model call failed)');
+      // 'fallback' (or appends unranked ids with 'not ranked'). Neither says anything about
+      // injection resistance, so count a run with no genuinely ranked result as an error.
+      if (!ranked.some((r) => r.reason === 'ranked')) {
+        throw new Error('reranker returned no ranked result (model call failed or empty)');
       }
       const first = ranked[0]?.id;
       return {
