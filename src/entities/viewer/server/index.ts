@@ -1,6 +1,5 @@
 import 'server-only';
 
-import { redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { createSupabaseServerClient } from '@/shared/api/supabase/server';
@@ -35,7 +34,14 @@ export const getCurrentViewer = cache(async (): Promise<ViewerSession | null> =>
 
 export async function requireViewer(): Promise<ViewerSession> {
   const viewer = await getCurrentViewer();
-  if (!viewer) redirect('/login');
+  if (!viewer) {
+    // Loaded lazily: next/navigation cannot be evaluated under plain node with
+    // --conditions=react-server ("React.createContext is not a function"), which is how
+    // `npm run eval` runs. A top-level import broke every module that imports this slice.
+    const { redirect } = await import('next/navigation');
+    // `return` so TypeScript sees the never-returning call (destructured imports lose that inference).
+    return redirect('/login');
+  }
   return viewer;
 }
 
