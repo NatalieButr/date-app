@@ -223,29 +223,29 @@ src/features/onboarding/
 
 ## 5. Карта слайсов
 
-| Слайс                     | Слой     | Ответственность                                                                                                                                          | Фича / задача       |
-| ------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `shared/ai`               | shared   | Клиент Claude, structured output, стрим, ретраи, фолбэк, логирование, цены, эмбеддинги, rate limit                                                       | §7 / T-03           |
-| `shared/api/supabase`     | shared   | Клиенты (browser/server/admin), типы БД                                                                                                                  | §6 / T-02           |
-| `shared/config`           | shared   | Валидация env через Zod                                                                                                                                  | §12 / T-03          |
-| `entities/viewer`         | entities | Сессия, текущий профиль, `requireViewer()`, `isOnboarded()`, `isAdmin()`                                                                                 | T-04                |
+| Слайс                     | Слой     | Ответственность                                                                                                                                         | Фича / задача       |
+| ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `shared/ai`               | shared   | Клиент Claude, structured output, стрим, ретраи, фолбэк, логирование, цены, эмбеддинги, rate limit                                                      | §7 / T-03           |
+| `shared/api/supabase`     | shared   | Клиенты (browser/server/admin), типы БД                                                                                                                 | §6 / T-02           |
+| `shared/config`           | shared   | Валидация env через Zod                                                                                                                                 | §12 / T-03          |
+| `entities/viewer`         | entities | Сессия, текущий профиль, `requireViewer()`, `isOnboarded()`, `isAdmin()`                                                                                | T-04                |
 | `entities/profile`        | entities | Тип `Profile`/`PublicProfile`, `ProfileCard`, `getProfile`, `getPublicProfile`, `searchProfilesByQuery`, `buildEmbeddingText`, `upsertProfileEmbedding` | F1, F3 / T-05, T-06 |
-| `entities/match`          | entities | Тип, `getMyMatches`, `getMatchForViewer`, `MatchListItem`                                                                                                | F3, F5 / T-06       |
-| `entities/message`        | entities | Тип, `MessageBubble`, `listMessages`, `subscribeToMatch`, `moderateMessage`, `createMessage`, `insertWarningAndCount`                                    | F5, F7 / T-09, T-10 |
-| `entities/ai-call`        | entities | Тип, агрегаты метрик для `/admin`                                                                                                                        | F9 / T-13           |
-| `features/auth-by-email`  | features | Форма входа/регистрации                                                                                                                                  | T-04                |
-| `features/demo-login`     | features | Кнопка и эндпоинт входа под демо                                                                                                                         | T-15                |
-| `features/onboarding`     | features | Форма базовых данных, чат, извлечение, био, сохранение                                                                                                   | F2 / T-07           |
-| `features/swipe-profile`  | features | Like/dislike, создание матча                                                                                                                             | F3 / T-06           |
-| `features/rank-feed`      | features | Retrieval + реранкинг + кэш `match_explanations`, эндпоинт ленты                                                                                         | F4 / T-08           |
-| `features/send-message`   | features | Поле ввода, отправка (модерация через `entities/message`)                                                                                                | F5 / T-09           |
-| `features/icebreakers`    | features | Кнопка, стрим 3 вариантов                                                                                                                                | F6 / T-11           |
-| `features/chat-coach`     | features | Кнопка, стрим подсказки, обрезка истории                                                                                                                 | F6 / T-11           |
-| `features/wingman`        | features | Агентный цикл, инструменты, SSE событий, подтверждение                                                                                                   | F8 / T-12           |
-| `widgets/swipe-deck`      | widgets  | Колода: `rank-feed` + `swipe-profile` + `ProfileCard`                                                                                                    | F3, F4 / T-06, T-08 |
-| `widgets/chat-window`     | widgets  | Сообщения + `send-message` + `icebreakers` + `chat-coach`                                                                                                | F5, F6 / T-09, T-11 |
-| `widgets/wingman-panel`   | widgets  | UI агента                                                                                                                                                | F8 / T-12           |
-| `widgets/admin-dashboard` | widgets  | Таблицы/графики метрик и evals                                                                                                                           | F9, F10 / T-13      |
+| `entities/match`          | entities | Тип, `getMyMatches`, `getMatchForViewer`, `MatchListItem`                                                                                               | F3, F5 / T-06       |
+| `entities/message`        | entities | Тип, `MessageBubble`, `listMessages`, `subscribeToMatch`, `moderateMessage`, `createMessage`, `insertWarningAndCount`                                   | F5, F7 / T-09, T-10 |
+| `entities/ai-call`        | entities | Тип, агрегаты метрик для `/admin`                                                                                                                       | F9 / T-13           |
+| `features/auth-by-email`  | features | Форма входа/регистрации                                                                                                                                 | T-04                |
+| `features/demo-login`     | features | Кнопка и эндпоинт входа под демо                                                                                                                        | T-15                |
+| `features/onboarding`     | features | Форма базовых данных, чат, извлечение, био, сохранение                                                                                                  | F2 / T-07           |
+| `features/swipe-profile`  | features | Like/dislike, создание матча                                                                                                                            | F3 / T-06           |
+| `features/rank-feed`      | features | Retrieval + реранкинг + кэш `match_explanations`, эндпоинт ленты                                                                                        | F4 / T-08           |
+| `features/send-message`   | features | Поле ввода, отправка (модерация через `entities/message`)                                                                                               | F5 / T-09           |
+| `features/icebreakers`    | features | Кнопка, стрим 3 вариантов                                                                                                                               | F6 / T-11           |
+| `features/chat-coach`     | features | Кнопка, стрим подсказки, обрезка истории                                                                                                                | F6 / T-11           |
+| `features/wingman`        | features | Агентный цикл, инструменты, SSE событий, подтверждение                                                                                                  | F8 / T-12           |
+| `widgets/swipe-deck`      | widgets  | Колода: `rank-feed` + `swipe-profile` + `ProfileCard`                                                                                                   | F3, F4 / T-06, T-08 |
+| `widgets/chat-window`     | widgets  | Сообщения + `send-message` + `icebreakers` + `chat-coach`                                                                                               | F5, F6 / T-09, T-11 |
+| `widgets/wingman-panel`   | widgets  | UI агента                                                                                                                                               | F8 / T-12           |
+| `widgets/admin-dashboard` | widgets  | Таблицы/графики метрик и evals                                                                                                                          | F9, F10 / T-13      |
 
 > Модерация и создание сообщения живут в `entities/message/server`, потому что их используют две фичи (`send-message`, `wingman`), а фичи не импортируют друг друга.
 > Агент Wingman вызывает `entities/profile` и `entities/match` напрямую, а не `rank-feed`.
@@ -342,7 +342,7 @@ create table rate_limits (          -- KAN-74: общий счётчик лим�
 
 create table ai_calls (
   id                 uuid primary key default gen_random_uuid(),
-  user_id            uuid,
+  user_id            uuid references auth.users(id) on delete set null,
   feature            text not null,  -- onboarding|bio|rerank|icebreaker|coach|moderation|wingman|profile-coach|seed|judge
   model              text not null,
   prompt_ver         text,
@@ -381,10 +381,10 @@ alter table ai_model_pricing enable row level security;
 
 **RLS**
 
-- `profiles`: select — аутентифицированные (наружу только через `public_profiles`); update — владелец.
-- `swipes`: insert/select только свои (через RPC).
+- `profiles`: select и update — только владелец (`auth.uid() = id`). Чужие профили читаются не напрямую, а через view `public_profiles` (`grant select` для `authenticated`; view выполняется от имени владельца и отдаёт только онбордившихся и только публичные колонки). Полный чужой профиль (`embedding`, `red_flags`, …) — только admin-клиент.
+- `swipes`: select только свои (`swiper_id`); insert — только через RPC `record_swipe`.
 - `matches`, `messages`: select только участникам. Insert в `messages` — только admin-клиент (secret key, после модерации).
-- `match_explanations`, `ai_calls`, `ai_model_pricing`: только admin-клиент.
+- `match_explanations`, `ai_calls`, `ai_model_pricing`, `user_warnings`, `rate_limits`: RLS включён, политик нет — только admin-клиент.
 
 ---
 
