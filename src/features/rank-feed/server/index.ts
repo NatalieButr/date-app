@@ -95,7 +95,7 @@ export async function GET(req: NextRequest) {
   let viewer;
   try {
     // Loaded lazily: entities/viewer/server imports next/navigation, which cannot be evaluated
-    // under plain node + --conditions=react-server. evals/ import this slice (rerankCandidates)
+    // under plain node + --conditions=react-server ("React.createContext is not a function"). evals/ import this slice (rerankCandidates)
     // that way, so the import must stay out of the module's top level.
     const { requireViewer } = await import('@/entities/viewer/server');
     viewer = await requireViewer();
